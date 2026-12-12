@@ -5,6 +5,7 @@
  * live site when there is no public code.
  */
 import { projects } from '@data/projects';
+import ProjectLiveLink from '@components/ui/ProjectLiveLink.astro';
 import { Icon } from 'astro-icon/components';
 import DioramaChapter from './DioramaChapter.astro';
 
@@ -20,6 +21,7 @@ const personal = projects.filter((p) => p.type === 'personal');
         </h3>
         <p class="dio-project__about">
           <span data-lang-show="en">{p.description.en}</span><span data-lang-show="pt">{p.description.pt}</span>
+          <ProjectLiveLink project={p} />
         </p>
         <ul class="dio-tags">
           {p.tech.map((x) => (

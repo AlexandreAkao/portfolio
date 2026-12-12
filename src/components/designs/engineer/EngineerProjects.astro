@@ -1,5 +1,6 @@
 ---
 import { projects } from '@data/projects';
+import ProjectLiveLink from '@components/ui/ProjectLiveLink.astro';
 import T from '@components/ui/T.astro';
 import RfcHeading from './RfcHeading.astro';
 
@@ -16,6 +17,7 @@ const personal = projects.filter((p) => p.type === 'personal');
         <dd>
           <span data-lang-show="en">{p.description.en}</span><span data-lang-show="pt">{p.description.pt}</span>
           <br /><span class="rfc-muted">{p.tech.join(', ')}</span>
+          <ProjectLiveLink project={p} />
         </dd>
       </>
     ))}

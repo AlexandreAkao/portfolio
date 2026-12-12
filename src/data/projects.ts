@@ -50,6 +50,17 @@ export const projects: Project[] = [
     metrics: { en: '52 components, 10+ apps', pt: '52 componentes, 10+ apps' },
   },
   {
+    title: 'Zugzwang',
+    description: {
+      en: 'Bilingual chess training app that keeps your data in the browser. Choose how the opponent responds across 77 lines in 10 opening courses and revisit them with spaced repetition. Analyze positions with Stockfish 19, turn game review mistakes into drills, and solve 722 Lichess puzzles.',
+      pt: 'App bilíngue para treinar xadrez com dados salvos no navegador. Escolha as respostas do adversário em 77 linhas de 10 cursos de abertura e revise as variantes com repetição espaçada. Analise posições com o Stockfish 19, pratique a partir dos erros das suas partidas e resolva 722 desafios do Lichess.',
+    },
+    type: 'personal',
+    tech: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'chess.js', 'Stockfish WASM', 'Web Workers', 'Vitest'],
+    github: 'https://github.com/AlexandreAkao/zugzwang',
+    live: 'https://zugzwang.alexandreakira.dev',
+  },
+  {
     title: 'DevTray',
     description: {
       en: 'Built and shipped solo: a native macOS menu-bar app with 13 developer tools, a clipboard-aware Spotlight-style shortcut, and offline snippets. Apple-notarized with Sparkle updates, Paddle licensing, and automated GitHub Actions releases. Free with a one-time Pro upgrade.',

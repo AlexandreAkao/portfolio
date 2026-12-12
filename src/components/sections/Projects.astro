@@ -35,14 +35,14 @@ const personal = projects.filter((p) => p.type === 'personal');
                 <Icon name="lucide:folder" class="mb-3 hidden h-8 w-8 text-accent sm:block" />
                 <h4 class="font-heading text-lg font-bold text-text">{project.title}</h4>
               </div>
-              <div class="flex gap-3 pt-1">
+              <div class="-mr-3 flex pt-1 md:mr-0 md:gap-3">
                 {project.github && (
-                  <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} on GitHub`} class="-m-3 inline-flex p-3 text-text-secondary transition-colors hover:text-accent md:m-0 md:p-0">
+                  <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} on GitHub`} class="-my-3 inline-flex p-3 text-text-secondary transition-colors hover:text-accent md:my-0 md:p-0">
                     <Icon name="lucide:github" class="h-5 w-5" />
                   </a>
                 )}
                 {project.live && (
-                  <a href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`${project.title}, live site`} class="-m-3 inline-flex p-3 text-text-secondary transition-colors hover:text-accent md:m-0 md:p-0">
+                  <a href={project.live} target="_blank" rel="noopener noreferrer" aria-label={`${project.title}, live site`} class="-my-3 inline-flex p-3 text-text-secondary transition-colors hover:text-accent md:my-0 md:p-0">
                     <Icon name="lucide:external-link" class="h-5 w-5" />
                   </a>
                 )}

@@ -77,7 +77,9 @@ for (const world of ['editorial', 'avantgarde', 'engineer', 'arcade', 'terminal'
     await page.goto('/');
     await expect(page.locator(`#hero [data-design-show="${world}"]`).getByRole('link', { name: 'View my work' })).toHaveAttribute('href', '#experience');
     await expect(page.locator('#projects a[href="#experience"]')).toHaveCount(0);
-    await expect(page.locator('#projects').getByRole('link', { name: /on GitHub$/ })).toHaveCount(3);
+    await expect(page.locator('#projects').getByRole('link', { name: /on GitHub$/ })).toHaveCount(4);
+    await expect(page.locator('#projects').getByRole('link', { name: 'Zugzwang on GitHub' })).toHaveAttribute('href', 'https://github.com/AlexandreAkao/zugzwang');
+    await expect(page.locator('#projects').getByRole('link', { name: /^Zugzwang[:,] live site$/i })).toHaveAttribute('href', 'https://zugzwang.alexandreakira.dev');
     await expect(page.locator('#projects').getByRole('link', { name: 'DevTray, live site' })).toHaveAttribute('href', 'https://devtray.app');
   });
 }

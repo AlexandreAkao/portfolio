@@ -1,0 +1,18 @@
+---
+import type { Project } from '@data/projects';
+import T from './T.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+{project.github && project.live && (
+  <>
+    <br />
+    <a href={project.live} target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center underline underline-offset-2 max-md:min-h-11">
+      <span class="sr-only">{project.title}: </span><T k="projects.liveSite" />
+    </a>
+  </>
+)}
