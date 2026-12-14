@@ -29,8 +29,15 @@ The engine lives in a Web Worker and speaks UCI, the plain-text protocol chess G
 One engine is slow for a long game, so a review spreads the positions across one to four workers, depending on the device:
 
 ```typescript
-/** Each worker has its own WASM heap and 32 MB hash. Leave headroom for the board. */
-export function reviewWorkerLimit(cores: number, memoryGB?: number, mobile = false): number {
+/**
+ * Each worker has its own WASM heap and 32 MB hash.
+ * Leave headroom for the board.
+ */
+export function reviewWorkerLimit(
+  cores: number,
+  memoryGB?: number,
+  mobile = false,
+): number {
   if (!(cores >= 4) || (memoryGB != null && memoryGB <= 2)) return 1;
   if (mobile || (memoryGB != null && memoryGB <= 4)) return 2;
   return Math.min(4, Math.floor(cores / 2));

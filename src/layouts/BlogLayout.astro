@@ -63,7 +63,7 @@ const breadcrumbJsonLd = {
 
   <Header locale={lang} />
   <main id="main-content" class="pt-24 pb-16">
-    <article class="mx-auto max-w-5xl px-6">
+    <article class="mx-auto max-w-[45rem] px-6">
       <!-- Breadcrumb navigation -->
       <nav aria-label={t('blog.breadcrumb', lang)} class="mb-8">
         <ol class="flex items-center gap-1 text-sm text-text-secondary">
@@ -104,7 +104,7 @@ const breadcrumbJsonLd = {
           <span data-lang-show="pt">{ptDate}</span>
         </p>
         <h1 class="mb-4 font-heading text-4xl font-bold text-text">{title}</h1>
-        <p class="max-w-[40rem] text-lg text-text-secondary">{description}</p>
+        <p class="text-lg text-text-secondary">{description}</p>
         {tags && tags.length > 0 && (
           <div class="mt-4 flex flex-wrap gap-2">
             {tags.map((tag) => (
@@ -187,7 +187,7 @@ const breadcrumbJsonLd = {
           <h2 class="mb-6 font-heading text-2xl font-bold text-text">
             <T k="blog.related" />
           </h2>
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="grid gap-4 sm:grid-cols-2">
             {relatedPosts.map((rp) => (
               <a
                 href={rp.href}
@@ -252,12 +252,8 @@ const breadcrumbJsonLd = {
   }
 
   /* Paragraphs */
-  /* Text keeps a ~70-character measure inside the wide article (40rem at 1.125rem;
-     ch would run wide in DM Sans); code blocks, tables and images use the full width */
-  .prose :global(:is(p, li, blockquote)) {
-    max-width: 40rem;
-  }
-
+  /* The article column is the measure: 45rem less its padding leaves 42rem, about
+     77 characters at 1.125rem in DM Sans. Text, code, tables and images share it. */
   .prose :global(p) {
     margin-top: 1.5em;
     margin-bottom: 1.5em;

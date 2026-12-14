@@ -29,8 +29,15 @@ A engine fica num Web Worker e conversa por UCI, o protocolo em texto que as int
 Uma engine só fica lenta numa partida longa, então a revisão divide as posições entre um e quatro workers, dependendo do aparelho:
 
 ```typescript
-/** Each worker has its own WASM heap and 32 MB hash. Leave headroom for the board. */
-export function reviewWorkerLimit(cores: number, memoryGB?: number, mobile = false): number {
+/**
+ * Each worker has its own WASM heap and 32 MB hash.
+ * Leave headroom for the board.
+ */
+export function reviewWorkerLimit(
+  cores: number,
+  memoryGB?: number,
+  mobile = false,
+): number {
   if (!(cores >= 4) || (memoryGB != null && memoryGB <= 2)) return 1;
   if (mobile || (memoryGB != null && memoryGB <= 4)) return 2;
   return Math.min(4, Math.floor(cores / 2));
