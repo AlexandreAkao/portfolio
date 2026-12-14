@@ -1,0 +1,106 @@
+---
+title: "Bati no Limite de Revisões Grátis, Então Coloquei o Stockfish Numa Aba do Navegador"
+description: "As revisões de partida gratuitas tinham limite, então criei o Zugzwang: um app de xadrez em que o Stockfish roda no seu navegador, classifica cada lance e transforma seus próprios erros em puzzles."
+date: 2026-12-14
+tags: ["Xadrez", "React", "WebAssembly", "Projeto Pessoal"]
+translationKey: "zugzwang"
+coverImage: "../../../assets/images/blog/zugzwang-cover.jpg"
+published: true
+---
+
+De uns tempos pra cá eu fiquei bastante hiperfocado em xadrez. Quero melhorar em tudo: nas aberturas, nas defesas e, principalmente, em saber onde estou errando. O melhor jeito que conheço de descobrir isso é rever minhas próprias partidas com uma engine, lance por lance.
+
+Só que as revisões de partida gratuitas tinham limite, e isso me impedia de analisar minhas partidas tanto quanto eu queria. Então criei minha própria ferramenta.
+
+Ela se chama [Zugzwang](https://zugzwang.alexandreakira.dev). Roda inteira no navegador, sem conta e sem servidor, e o código está [no GitHub](https://github.com/AlexandreAkao/zugzwang).
+
+## Quem Paga a Revisão É a CPU de Quem Usa
+
+Uma revisão de partida é uma engine de xadrez avaliando cada posição do jogo. Isso consome CPU, e quando a engine roda num servidor, cada revisão custa algo para quem mantém esse servidor. Nesse modelo, faz sentido limitar as revisões gratuitas.
+
+Mas o Stockfish também compila para WebAssembly. Se a engine roda na sua máquina, uma revisão custa um pouco da sua própria CPU e nada para mais ninguém, então não há o que racionar. Essa decisão definiu o app inteiro. Não existe backend nem login. Tudo o que você salva fica no `localStorage` do seu navegador, e dá para exportar tudo como um backup em JSON.
+
+## Stockfish num Web Worker
+
+O Zugzwang usa a build "lite" single-threaded do Stockfish 19 em WASM, com cerca de 1,9 MB. WebAssembly com várias threads precisa de `SharedArrayBuffer`, o que obriga a servir o site com os headers COOP/COEP. A build single-threaded não precisa disso, então o app funciona em qualquer hospedagem estática.
+
+A engine fica num Web Worker e conversa por UCI, o protocolo em texto que as interfaces de xadrez usam. Você manda uma posição e `go depth 14`, e ela devolve linhas `info` com a avaliação e a sequência de lances que espera.
+
+Uma engine só fica lenta numa partida longa, então a revisão divide as posições entre um e quatro workers, dependendo do aparelho:
+
+```typescript
+/** Each worker has its own WASM heap and 32 MB hash. Leave headroom for the board. */
+export function reviewWorkerLimit(cores: number, memoryGB?: number, mobile = false): number {
+  if (!(cores >= 4) || (memoryGB != null && memoryGB <= 2)) return 1;
+  if (mobile || (memoryGB != null && memoryGB <= 4)) return 2;
+  return Math.min(4, Math.floor(cores / 2));
+}
+```
+
+Aqui a memória pesa tanto quanto os núcleos, porque cada worker carrega a própria cópia da engine. Os workers pegam blocos de 8 posições vizinhas em vez de uma posição por vez. Posições vizinhas compartilham boa parte da busca, então a tabela de hash continua útil de uma para a outra, e um worker mais rápido simplesmente acaba pegando mais blocos.
+
+Em partidas longas, quando sobra um worker, uma passada rápida em profundidade 10 gera uma prévia para você ir navegando enquanto a análise completa termina. Também dá para pausar uma revisão e continuar depois, no mesmo navegador.
+
+## Da Avaliação ao "Blunder"
+
+O Stockfish dá a avaliação em centipeões. Para chamar um lance de erro, você precisa saber o quanto ele custou, e perder um peão pesa muito mais com o jogo em 0.0 do que em +7. O Zugzwang converte centipeões em chance de vitória com a mesma fórmula do Lichess:
+
+```typescript
+export function winPercent(score: Score): number {
+  if (score.type === 'mate') {
+    if (score.value === 0) return 50;
+    return score.value > 0 ? 100 : 0;
+  }
+  const cp = Math.max(-1000, Math.min(1000, score.value));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+}
+```
+
+Um lance que derruba sua chance de vitória em 5 pontos ou mais é uma imprecisão, 10 ou mais é um erro e 15 ou mais é um blunder, os mesmos limites do Lichess. A precisão de cada lado também segue a fórmula do Lichess.
+
+Por cima disso vêm as classes de lance que o pessoal conhece do chess.com, cada uma com uma regra explícita:
+
+- Teórico: a posição está no livro de aberturas, assim como todos os lances anteriores. O livro tem cerca de 8.200 posições do dataset de aberturas do Lichess e dos cursos do próprio app, guardadas como hashes de 32 bits num chunk de 44 KB que só carrega quando uma revisão precisa dele.
+- Brilhante: um sacrifício correto. O lance é o melhor ou excelente, entrega pelo menos dois peões em material, você não estava já completamente ganho e continua igual ou melhor depois. Uma avaliação estática de trocas confirma que o material está mesmo sendo oferecido, então uma peça que não pode ser capturada com segurança não conta.
+- Ótimo: o único lance bom. A segunda opção do Stockfish custaria pelo menos 12 pontos de chance de vitória.
+- Perdeu: seu adversário acabou de errar, o melhor lance manteria uma vantagem grande, e você devolveu a maior parte dela.
+
+Cada limite é uma constante com nome num único arquivo, `moveClass.ts`, com um comentário explicando. Quando uma classificação parece errada, dá para ver exatamente qual regra a produziu.
+
+## Onde Estou Errando
+
+Classificar os lances de uma partida já ajuda. O que eu queria mesmo era o padrão entre todas elas.
+
+Cada erro ganha uma explicação curta. O Zugzwang reproduz a resposta do Stockfish alguns lances à frente e conta o material. Se a primeira coisa que o adversário captura é uma peça que você deixou sem defesa, e você termina com dois peões ou mais a menos, o lance ganha a marca "Pendurou peça". Uma tática perdida é o contrário: a melhor linha ganharia material que o seu lance não ganhou. Mates perdidos, mates permitidos e vantagens jogadas fora têm marcas próprias.
+
+A página "Onde estou errando" soma tudo isso em todas as partidas revisadas: erros por fase do jogo, por abertura, pela peça movida e os padrões que se repetem. Cada abertura leva ao curso correspondente, e cada padrão leva a puzzles de tática sobre aquele tema.
+
+![A página "Onde estou errando", com os erros por fase do jogo e padrões recorrentes como "Pendurou peça" 3 vezes em 3 partidas](/images/blog/zugzwang-where-i-go-wrong.jpg)
+
+## Treinar Meus Erros
+
+Foi para isso que eu criei o app. Todo erro, chance perdida, blunder ou mate perdido das suas partidas vira um puzzle: você recebe a posição de antes do seu lance e precisa encontrar o que deveria ter jogado.
+
+Os puzzles seguem um calendário Leitner. Acertou, o puzzle sobe uma caixa e volta depois de 1, 3, 7, 16 e por fim 35 dias. Errou, ele volta para a primeira caixa e aparece de novo hoje. A ideia é ver aquela posição vezes suficientes para achar o lance certo quando ela aparecer numa partida de verdade.
+
+![Um puzzle "Encontre o melhor lance" criado a partir de um blunder, resolvido com Bxe6](/images/blog/zugzwang-train-my-mistakes.jpg)
+
+## O Resto do App
+
+A mesma engine move o resto do app:
+
+- Aberturas: 10 cursos com 77 linhas. No modo Treinar você escolhe como o adversário responde (uma variante específica, um subconjunto delas ou aleatório com pesos), e as linhas concluídas entram na revisão espaçada.
+- Táticas: 722 puzzles da base pública do Lichess em 23 temas, com o seu próprio rating de puzzles.
+- Jogar: partidas contra o Stockfish em 8 níveis, salvas para você revisar depois.
+- Análise: um tabuleiro livre com as 3 melhores linhas do Stockfish, onde você carrega qualquer FEN ou PGN.
+
+Dá para importar partidas de um arquivo PGN ou direto de um usuário do Lichess ou do Chess.com. A interface está em português e inglês.
+
+A suíte de testes reproduz cada linha de abertura, cada armadilha e cada puzzle incluído com o chess.js para garantir que todo lance é legal. Com 77 linhas escritas à mão, um lance errado passaria fácil sem essa checagem.
+
+## Experimente
+
+O Zugzwang é gratuito e open source, sob a licença GPL-3.0. Se você joga xadrez, importe algumas partidas e veja o que ele encontra. Se alguma classificação parecer estranha ou algo quebrar, me conta.
+
+- App: [zugzwang.alexandreakira.dev](https://zugzwang.alexandreakira.dev)
+- Código: [github.com/AlexandreAkao/zugzwang](https://github.com/AlexandreAkao/zugzwang)

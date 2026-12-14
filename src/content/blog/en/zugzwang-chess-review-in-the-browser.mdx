@@ -1,0 +1,106 @@
+---
+title: "I Hit the Free Review Limit, So I Put Stockfish in a Browser Tab"
+description: "Free game reviews were capped, so I built Zugzwang: a chess trainer where Stockfish runs in your browser, labels every move, and turns your own blunders into puzzles."
+date: 2026-12-14
+tags: ["Chess", "React", "WebAssembly", "Side Project"]
+translationKey: "zugzwang"
+coverImage: "../../../assets/images/blog/zugzwang-cover.jpg"
+published: true
+---
+
+For a while now I've been hyperfocused on chess. I want to get better at all of it: my openings, my defenses, and above all knowing where I keep going wrong. The best way I know to find that out is to go back over my own games with an engine, one move at a time.
+
+Free game reviews were capped, though, and that kept me from analyzing my games as much as I wanted. So I built my own tool.
+
+It's called [Zugzwang](https://zugzwang.alexandreakira.dev). It runs entirely in the browser, with no account and no server, and the code is [on GitHub](https://github.com/AlexandreAkao/zugzwang).
+
+## Let the Visitor's CPU Pay for the Review
+
+A game review is a chess engine evaluating every position in the game. That takes CPU time, and when the engine runs on a server, every review costs whoever runs that server. A cap on free reviews makes sense in that model.
+
+Stockfish also compiles to WebAssembly. If the engine runs on your machine, a review costs a little of your own CPU and nothing for anyone else, so there is nothing to ration. That one decision shaped the whole app. There's no backend and no login. Everything you save stays in your browser's `localStorage`, and you can export it all as a JSON backup.
+
+## Stockfish in a Web Worker
+
+Zugzwang ships Stockfish 19's single-threaded "lite" WASM build, about 1.9 MB. Multi-threaded WebAssembly needs `SharedArrayBuffer`, which means serving the site with COOP/COEP headers. The single-threaded build doesn't, so the app works on any static host.
+
+The engine lives in a Web Worker and speaks UCI, the plain-text protocol chess GUIs use. You send it a position and `go depth 14`, and it streams back `info` lines with a score and the line it expects.
+
+One engine is slow for a long game, so a review spreads the positions across one to four workers, depending on the device:
+
+```typescript
+/** Each worker has its own WASM heap and 32 MB hash. Leave headroom for the board. */
+export function reviewWorkerLimit(cores: number, memoryGB?: number, mobile = false): number {
+  if (!(cores >= 4) || (memoryGB != null && memoryGB <= 2)) return 1;
+  if (mobile || (memoryGB != null && memoryGB <= 4)) return 2;
+  return Math.min(4, Math.floor(cores / 2));
+}
+```
+
+Memory matters as much as cores here, because every worker carries its own copy of the engine. Workers claim blocks of 8 adjacent positions rather than one position at a time. Neighboring positions share most of their search, so the hash table stays useful from one to the next, and a faster worker simply ends up claiming more blocks.
+
+On long games with a worker to spare, a quick depth-10 pass gives you a preview to click through while the full analysis finishes. You can also pause a review and resume it later in the same browser.
+
+## From a Score to "Blunder"
+
+Stockfish gives you a score in centipawns. To call a move a mistake you need to know how much it hurt, and losing a pawn matters a lot more at 0.0 than at +7. Zugzwang converts centipawns into winning chances with the formula Lichess uses:
+
+```typescript
+export function winPercent(score: Score): number {
+  if (score.type === 'mate') {
+    if (score.value === 0) return 50;
+    return score.value > 0 ? 100 : 0;
+  }
+  const cp = Math.max(-1000, Math.min(1000, score.value));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+}
+```
+
+A move that drops your winning chances by 5 points or more is an inaccuracy, 10 or more is a mistake and 15 or more is a blunder, the same thresholds Lichess uses. The accuracy for each side follows the Lichess formula too.
+
+On top of that come the move classes people know from chess.com, each with a rule I can point to:
+
+- Book: the position is in the opening book, and so was every move before it. The book holds about 8,200 positions from the Lichess openings dataset and the app's own courses, stored as 32-bit hashes in a 44 KB chunk that only loads when a review needs it.
+- Brilliant: a sound sacrifice. The move is Best or Excellent, gives up at least two pawns' worth of material, you weren't already completely winning, and you're still about equal or better afterwards. A static exchange evaluation checks that the material is really on offer, so a piece that can't safely be taken doesn't count.
+- Great: the only good move. Stockfish's second choice would have cost at least 12 points of winning chances.
+- Miss: your opponent just made an error, the best reply would have kept a big advantage, and you gave most of it back.
+
+Every threshold is a named constant in a single file, `moveClass.ts`, with a comment explaining it. When a label looks wrong, I can see exactly which rule produced it.
+
+## Where I Go Wrong
+
+Labeling the moves of one game helps. What I really wanted was the pattern across all of them.
+
+Each mistake gets a short explanation. Zugzwang replays Stockfish's reply a few moves deep and counts material. If the first thing your opponent captures is a piece you left undefended, and you end up two or more pawns down, the move is tagged "hung a piece". A missed tactic is the reverse: the best line would have won material that your move didn't. Missed mates, allowed mates and thrown-away advantages get their own tags.
+
+The "Where I go wrong" page adds all of that up across every game you've reviewed: mistakes by game phase, by opening, by the piece you moved, and the patterns that keep coming back. Each opening links to its course, and each pattern links to tactics puzzles on that theme.
+
+![The "Where I go wrong" page, with mistakes by game phase and recurring patterns such as "Hung a piece, 3 times in 3 games"](/images/blog/zugzwang-where-i-go-wrong.jpg)
+
+## Train My Mistakes
+
+This is the part I built the app for. Every mistake, miss, blunder or missed mate from your own games becomes a puzzle: you get the position before your move and have to find what you should have played.
+
+The puzzles follow a Leitner schedule. Solve one and it moves up a box, so it comes back after 1, 3, 7, 16 and then 35 days. Get it wrong and it drops back to the first box, due again today. The idea is to see that position enough times that you find the right move when it shows up in a real game.
+
+![A "Find the best move" puzzle built from a blunder, solved with Bxe6](/images/blog/zugzwang-train-my-mistakes.jpg)
+
+## The Rest of the App
+
+The same engine powers the rest of the app:
+
+- Openings: 10 courses with 77 lines. In Train mode you choose how the opponent answers (one specific variation, a subset of them, or weighted random), and finished lines go into spaced repetition.
+- Tactics: 722 puzzles from the public Lichess database across 23 themes, with your own puzzle rating.
+- Play: games against Stockfish at 8 levels, saved so you can review them afterwards.
+- Analysis: a free board with Stockfish's top 3 lines, where you can load any FEN or PGN.
+
+You can import games from a PGN file or straight from a Lichess or Chess.com username. The interface is in English and Portuguese.
+
+The test suite replays every opening line, every trap and every bundled puzzle with chess.js to make sure each move is legal. With 77 lines written by hand, one bad move would be easy to miss otherwise.
+
+## Try It
+
+Zugzwang is free and open source under the GPL-3.0. If you play chess, import a few of your games and see what it finds. If a label looks off or something breaks, tell me.
+
+- App: [zugzwang.alexandreakira.dev](https://zugzwang.alexandreakira.dev)
+- Code: [github.com/AlexandreAkao/zugzwang](https://github.com/AlexandreAkao/zugzwang)
