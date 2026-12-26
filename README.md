@@ -77,6 +77,7 @@ tests/                    # Playwright specs
 | `npm run dev`     | Start dev server at `localhost:4321`            |
 | `npm run build`   | Build production site to `./dist/`              |
 | `npm run preview` | Preview production build locally                |
+| `npm run og`      | Redraw the image shown when the site is shared  |
 | `npm test`        | Run the Playwright tests (starts the dev server) |
 | `npm run test:ui` | Run the Playwright tests in UI mode             |
 
