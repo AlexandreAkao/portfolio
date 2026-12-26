@@ -28,9 +28,9 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
       transition={{ duration: 0.6, delay: index * 0.1 }}
       className="relative overflow-hidden rounded-card border-l-[3px] border-accent bg-card p-6 md:p-8"
     >
-      {/* Year watermark */}
-      <span className="pointer-events-none absolute right-4 top-0 select-none font-heading text-[120px] font-bold leading-none text-text/4">
-        {exp.period.en.match(/\d{4}/g)?.pop()}
+      {/* Watermark: the year the job ended, or that it is still running */}
+      <span data-card-year aria-hidden="true" className="pointer-events-none absolute right-4 top-0 select-none font-heading text-[120px] font-bold leading-none text-text/4">
+        {exp.period.en.endsWith('Present') ? t('experience.now', locale) : exp.period.en.match(/\d{4}/g)?.pop()}
       </span>
 
       <div className="relative z-10">

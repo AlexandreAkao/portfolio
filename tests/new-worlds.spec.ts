@@ -147,6 +147,19 @@ test('Cartoon speaks Portuguese on /pt/, and the switcher calls it "Desenho"', a
   await expect(page.getByRole('list', { name: 'Opções de design' }).getByRole('button', { name: 'Desenho' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+for (const path of ['/', '/pt/']) {
+  test(`Cartoon sets one dot between skills at ${path}`, async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('intro-seen', '1'));
+    await arrive(page, 'cartoon', path);
+    const rows = await page.locator('#skills .cartoon-cast dd').evaluateAll((cells) => cells.map((cell) => ({
+      skills: cell.children.length,
+      dots: Array.from(cell.querySelectorAll('span')).filter((s) => s.getClientRects().length > 0 && getComputedStyle(s, '::after').content !== 'none').length,
+    })));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row.dots).toBe(row.skills - 1);
+  });
+}
+
 test('the four worlds keep text contrast at 4.5:1 or more', async ({ page }) => {
   for (const world of ['engineer', 'terminal', 'tape', 'cartoon']) {
     await arrive(page, world);

@@ -201,10 +201,12 @@ function AvantgardeHeroInner() {
   const [mounted, setMounted] = useState(false);
   const [webgl, setWebgl] = useState(true);
   const [active, setActive] = useState(true);
+  const [still, setStill] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     setWebgl(hasWebGL());
+    setStill(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     // Only run the particle scene while this world is the one on screen.
     const read = () => setActive(document.documentElement.dataset.design === 'avantgarde');
     read();
@@ -223,6 +225,8 @@ function AvantgardeHeroInner() {
           <Canvas
             camera={{ position: [0, 0, 5], fov: 60 }}
             dpr={[1, 1.5]}
+            // Less motion asked for: the field is drawn once and rests
+            frameloop={still ? 'demand' : 'always'}
             style={{ background: 'transparent' }}
           >
             <Particles />

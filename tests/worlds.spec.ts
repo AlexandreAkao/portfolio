@@ -97,6 +97,13 @@ test('leaving the home for the blog downloads no hidden world', async ({ page })
   expect(three).toEqual([]);
 });
 
+test("Avant-garde's card for the current job is not dated in the past", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('intro-seen', '1'));
+  await arrive(page, 'avantgarde');
+  const cards = page.locator('#experience [data-design-show="avantgarde"] [data-card-year]');
+  await expect(cards).toHaveText(['Now', '2026', '2020', '2020']);
+});
+
 test('editorial keeps its hero intact after a switch and a scroll', async ({ page }) => {
   const errors = watchErrors(page);
   await arrive(page, 'arcade');

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { designs } from '../src/data/designs';
 
 /** Visitors who read without JavaScript, ask for less motion, or need contrast get the same page. */
 
@@ -18,6 +19,48 @@ test('reduced motion skips Motion animations instead of fading sections in', asy
   // Without the skip, a 0.5s fade would still be under way after 150ms.
   await page.waitForTimeout(150);
   await expect(reveal).toHaveCSS('opacity', '1', { timeout: 100 });
+});
+
+test("reduced motion holds Avant-garde's particles still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    localStorage.setItem('design', 'avantgarde');
+    const counter = window as unknown as { draws: number };
+    counter.draws = 0;
+    const gl = WebGL2RenderingContext.prototype;
+    for (const name of ['drawArrays', 'drawElements'] as const) {
+      const draw = gl[name] as (...args: unknown[]) => void;
+      (gl as unknown as Record<string, unknown>)[name] = function (this: unknown, ...args: unknown[]) { counter.draws++; return draw.apply(this, args); };
+    }
+  });
+  const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
+  await page.goto('/');
+  // The field is there, drawn once, and then it rests
+  await expect.poll(draws).toBeGreaterThan(0);
+  await page.waitForTimeout(1_500);
+  const before = await draws();
+  await page.waitForTimeout(1_000);
+  expect(await draws()).toBe(before);
+});
+
+test('links in a post read in every world: 4.5:1 or more on the page', async ({ page }) => {
+  for (const { id: world } of designs) {
+    await page.addInitScript((w) => localStorage.setItem('design', w), world);
+    await page.goto('/blog/zugzwang-chess-review-in-the-browser/');
+    await expect(page.locator('html')).toHaveAttribute('data-design', world);
+    const ratio = await page.locator('.prose a').first().evaluate((link) => {
+      const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const lum = (color: string) => {
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(canvas.getImageData(0, 0, 1, 1).data).map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const [x, y] = [lum(getComputedStyle(link).color), lum(getComputedStyle(document.body).backgroundColor)].sort((a, b) => b - a);
+      return (x + 0.05) / (y + 0.05);
+    });
+    expect(ratio, `${world}: link contrast`).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
 test('Editorial keeps its orange readable: ink on fills, Signal Orange Ink for small text', async ({ page }) => {
