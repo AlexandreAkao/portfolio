@@ -13,7 +13,7 @@ import { projects } from '@data/projects';
 import { skillGroups } from '@data/skills';
 import { t, type Locale } from '@i18n/utils';
 import type { ScreenId } from '../day';
-import { leafCanvas } from './textures';
+import { leafCanvas } from './leaf';
 
 const MONO = '"Martian Mono Variable", ui-monospace, monospace';
 const SANS = '"Bricolage Grotesque Variable", system-ui, sans-serif';

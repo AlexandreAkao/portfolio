@@ -11,6 +11,7 @@ import HeroFallback from '@components/ui/HeroFallback';
 import { withServerLocale } from '@i18n/withServerLocale';
 import TechList from '@components/ui/TechList';
 import { COMPANY_STATION, STATIONS, clockText, type StationId } from './day';
+import { bake, isLite } from './scene/bake';
 import { registerLabel } from './scene/labels';
 
 // The stage pulls in Three.js: it mounts only while Diorama is the world on screen
@@ -21,9 +22,8 @@ const Stage = lazy(loadStage);
 const MINUTES = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'));
 /** The hours the day's navigation offers: every hour after this one, 09:00 to 22:00. */
 const DAY = STATIONS.slice(1);
-const STILL = '/images/diorama/room-0800.webp';
-/** The still is cropped to the room, so it is laid in its box the way the live room is fitted: whole, centred. */
-const STILL_SIZE = { width: 1200, height: 1219 };
+/** The room on its table at this hour, with wood and wall to spare on every side: it fills the panel, or the band, by itself. */
+const STILL = { panel: '/images/diorama/room-0800.webp', band: '/images/diorama/room-0800-band.webp' };
 
 /** What each hour holds, for the day's index: a section, or the company of a role. */
 const SECTION: Partial<Record<StationId, string>> = {
@@ -70,7 +70,8 @@ function noArrival() {
 }
 
 // This module loads once the visitor touches the switcher (client:intro warms hidden heroes) or Diorama is on
-// screen: the room's code starts then, so a first switch's arrival waits as little as it can
+// screen: the room's code starts then, so a first switch's arrival waits as little as it can. What the room has to
+// compute (scene/bake.ts) waits for the world itself: touching the switcher is not yet choosing this one.
 if (typeof window !== 'undefined' && webglAvailable()) void loadStage().catch(() => {});
 
 /** Rendered by the stage's error boundary: the still stays and the day nav becomes a list. */
@@ -88,9 +89,9 @@ function StageFailed({ onFail }: { onFail: () => void }) {
  * header for the whole page and the index becomes labels the stage pins over
  * their objects, one hour at a time. While the room loads the panel runs the
  * minutes toward 08:00 over the bare ground; once it has drawn its first frames
- * the model is built in the panel (the live room and its clock simply fade in on
- * a load deep in the day), and an in-house still of this hour stands in only when
- * WebGL is missing or fails, or the room is very late. The clock is decoration
+ * the model is put together in the panel (the live room and its clock simply fade
+ * in on a load deep in the day), and an in-house still of this hour stands in only
+ * when WebGL is missing or fails, or the room is very late. The clock is decoration
  * that the stage keeps on the hour.
  */
 function DioramaHeroInner() {
@@ -122,13 +123,14 @@ function DioramaHeroInner() {
 
   useEffect(() => {
     setStill(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    setLite(window.matchMedia('(max-width: 767px)').matches);
+    setLite(isLite());
     webglNow.current = webglAvailable();
     setWebgl(webglNow.current);
     const html = document.documentElement;
     const onDesign = () => {
       activeNow.current = html.dataset.design === 'diorama';
       setActive(activeNow.current);
+      if (activeNow.current && webglNow.current) void bake();
       if (!activeNow.current) {
         setDrawn(false);
         // Coming back is a switch, and a loading in this panel then only follows a reader deep in the page
@@ -179,7 +181,10 @@ function DioramaHeroInner() {
             <p className="dio-wait__says">{t('diorama.loading', locale)}</p>
           </div>
         </div>
-        <img className="dio-still" src={STILL} alt="" width={STILL_SIZE.width} height={STILL_SIZE.height} loading="lazy" decoding="async" data-gone={drawn ? '' : undefined} />
+        <picture>
+          <source media="(max-width: 1023px)" srcSet={STILL.band} width={1200} height={800} />
+          <img className="dio-still" src={STILL.panel} alt="" width={1200} height={1300} loading="lazy" decoding="async" data-gone={drawn ? '' : undefined} />
+        </picture>
         {live && (
           <ErrorBoundary fallback={<StageFailed onFail={fail} />}>
             <Suspense fallback={null}>

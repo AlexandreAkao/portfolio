@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
-import { STATIONS, clockText, locate, sampleDay, sunAt } from '../src/components/designs/diorama/day';
-import { ARRIVAL, RETURN, arrival } from '../src/components/designs/diorama/scene/intro';
+import { DAWN, STATIONS, cameraAt, clockText, lightAt, locate, sampleDay } from '../src/components/designs/diorama/day';
+import { ARRIVAL, RETURN, applyIntro, arrival } from '../src/components/designs/diorama/scene/intro';
 import en from '../src/i18n/en.json' with { type: 'json' };
 import { education, inProgress } from '../src/data/education';
 import { skillGroups } from '../src/data/skills';
@@ -37,53 +37,68 @@ test('locate holds the camera through a chapter and moves only in the last trave
   expect(locate(3000, [0, 3000, 4000], 600)).toMatchObject({ i: 1, u: 0, move: 0 });
   expect(locate(9999, [0, 3000, 4000], 600)).toEqual({ i: 1, u: 1, move: 1 });
 });
-test('sunAt: daylight by day, the lamp at dusk, dark at night, brighter fill than the lab', () => {
-  expect(sunAt(13).sun).toBeGreaterThan(sunAt(8).sun); expect(sunAt(22).sun).toBe(0);
-  expect(sunAt(19).lamp).toBeGreaterThan(sunAt(13).lamp); expect(sunAt(10.5).hemi).toBeGreaterThanOrEqual(1.2);
+test('lightAt: the sun by day, his lamps from dusk to the end, the moon at night and never a black room', () => {
+  expect(lightAt(13).lamps).toBe(0);
+  expect(lightAt(19).lamps).toBe(1);
+  expect(lightAt(22).lamps).toBe(1);
+  // 22:00: the window's light is the moon's, blue and low
+  expect(lightAt(22).sun).toBeLessThan(lightAt(16).sun / 3);
+  expect(lightAt(22).sunColor).toBe('#9dbcf2');
+  for (let h = 8; h <= 22; h += 0.25) expect(lightAt(h).hemi, clockText(h)).toBeGreaterThan(0.8);
+  // Hours outside the day hold its first and last light
+  expect(lightAt(3)).toEqual(lightAt(8));
+  expect(lightAt(23.5)).toEqual(lightAt(22));
 });
-test('sampleDay lands on a station, blends poses between two', () => {
-  const at = sampleDay({ i: 2, u: 0, move: 0 }); expect(at.active).toBe('wms'); expect(at.hour).toBe(10.5); expect(at.poseFrom).toBe('think');
-  const half = sampleDay({ i: 2, u: 0.9, move: 0.5 }); expect(half.poseTo).toBe('typing'); expect(half.poseMix).toBeCloseTo(0.5);
-  expect(sampleDay({ i: 10, u: 1, move: 1 }).turn).toBe(1);
+test('sampleDay is between two stations, and the room is at the nearer one', () => {
+  const at = sampleDay({ i: 2, u: 0, move: 0 });
+  expect(at.now.id).toBe('wms'); expect(at.hour).toBe(10.5); expect(at.now.gesture).toBe('type');
+  const before = sampleDay({ i: 2, u: 0.9, move: 0.4 });
+  expect(before.now.id).toBe('wms'); expect(before.to.id).toBe('bees'); expect(before.move).toBeCloseTo(0.4);
+  expect(sampleDay({ i: 2, u: 0.95, move: 0.6 }).now.id).toBe('bees');
+  // The day ends as it began: the whole room, him on the rug, waving
+  const end = sampleDay({ i: 10, u: 1, move: 1 }).now;
+  expect(end).toMatchObject({ id: 'night', wide: true, place: 'rug', gesture: 'wave', looksAt: 'you' });
+});
+test('every camera stands on the open side of the room, above its floor', () => {
+  // The walls are at the back (-z) and on the right (+x): a camera past either would look at the back of the model
+  for (const s of STATIONS) {
+    for (const shot of [s.panel, s.band]) {
+      const [x, y, z] = cameraAt(shot);
+      expect(x, s.id).toBeLessThan(1.7);
+      expect(z, s.id).toBeGreaterThan(-1.5);
+      expect(y, s.id).toBeGreaterThan(0.3);
+    }
+  }
 });
 
 for (const [name, timing] of [['arrival', ARRIVAL], ['return', RETURN]] as const) {
-  test(`${name}: the model is built at 07:59 in the dark, then the hour turns and the 08:00 sun comes in`, () => {
-    const first = arrival(0, timing)!;
-    expect(clockText(first.hour!)).toBe('07:59');
-    // Only the base is drawn: the cut stands below the floor (y 0)
-    expect(first.clip!).toBeLessThan(0);
-    // Before the sun: blue light at the window, the room's own lights on, the monitor locked
-    expect(first.light!.sun).toBe(0);
-    expect(first.light!.moon).toBeGreaterThan(0);
-    expect(first.light!.practical).toBeGreaterThan(0);
-    expect(first.screens!.main).toBe('lock');
-    // The cut climbs past the walls' tops (2.63) before the hour turns: the model is whole at 07:59
-    const cuts: number[] = [];
-    for (let t = 0; t < timing.turn; t += 0.05) {
-      const f = arrival(t, timing)!;
-      expect(clockText(f.hour!)).toBe('07:59');
-      if (f.clip != null) cuts.push(f.clip);
+  test(`${name}: the model is put together at 07:59, then the hour turns and the morning comes in`, () => {
+    const day = () => sampleDay({ i: 0, u: 0, move: 0 });
+    const at = (t: number) => { const s = day(); const f = arrival(t, timing); if (f) applyIntro(s, f); return { f, s }; };
+    // The first frame: the bare table, before the sun
+    const first = at(0);
+    expect(clockText(first.s.hour)).toBe('07:59');
+    expect(first.s.built).toBe(0);
+    expect(first.s.waking).toBe(0);
+    expect(first.s.light).toEqual(DAWN);
+    // It only ever goes forward, and the model stands whole before the hour turns
+    let [built, waking] = [0, 0];
+    for (let t = 0; t < timing.end; t += 0.05) {
+      const { s } = at(t);
+      expect(s.built).toBeGreaterThanOrEqual(built);
+      expect(s.waking).toBeGreaterThanOrEqual(waking);
+      [built, waking] = [s.built, s.waking];
+      if (waking > 0) expect(built).toBe(1);
+      expect(clockText(s.hour), `at ${t.toFixed(2)}s`).toBe(waking > 0 ? '08:00' : '07:59');
     }
-    expect(cuts.length).toBeGreaterThan(5);
-    expect([...cuts].sort((a, b) => a - b)).toEqual(cuts);
-    expect(cuts[cuts.length - 1]).toBeGreaterThan(2);
-    expect(arrival(timing.turn - 0.01, timing)!.clip ?? null).toBeNull();
-    // 08:00: the monitor unlocks, and from then on the room is whole
-    const turned = arrival(timing.turn + 0.01, timing)!;
-    expect(clockText(turned.hour!)).toBe('08:00');
-    expect(turned.screens!.main).toBe('wall');
-    expect(turned.clip ?? null).toBeNull();
     // It ends on the 08:00 station's own light, so the day takes over without a jump; then the script is over
-    const last = arrival(timing.end - 0.001, timing)!;
-    expect(last.light!.sun).toBeCloseTo(5.6, 2);
-    expect(last.light!.moon).toBeCloseTo(0, 2);
-    expect(last.light!.practical).toBeCloseTo(0, 2);
-    last.light!.sunDir.forEach((v, i) => expect(v).toBeCloseTo([1, 0.75, -0.45][i], 2));
-    expect(last.light!.sky).toBe('#bdd3ea');
+    const last = at(timing.end - 0.001).s;
+    expect(last.waking).toBeCloseTo(1, 2);
+    expect(last.light.sun).toBeCloseTo(lightAt(8).sun, 1);
+    expect(last.light.outside).toBe(lightAt(8).outside);
     expect(arrival(timing.end + 0.01, timing)).toBeNull();
     // The page comes in after the hour has turned and before the script is over
-    expect(timing.page).toBeGreaterThan(timing.turn);
+    expect(timing.page).toBeGreaterThan(timing.wake[0]);
     expect(timing.page).toBeLessThan(timing.end);
   });
 }
@@ -316,11 +331,11 @@ test('diorama: the hour being read is lit and the others rest a step back, until
 });
 
 test('diorama: on a phone only the hour on screen shows its label, over its object in the band @mobile', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await arrive(page);
   await expect(page.locator('.dio-stage canvas')).toHaveCount(1, { timeout: 20_000 });
-  for (const id of ['coffee', 'wms', 'seva', 'skills', 'projects']) {
+  for (const id of STATIONS.filter((s) => s.label).map((s) => s.id)) {
     await page.evaluate((i) => document.getElementById(`dio-${i}`)!.scrollIntoView(), id);
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.dioActive)).toBe(id);
     await page.waitForTimeout(1500);
@@ -331,10 +346,11 @@ test('diorama: on a phone only the hour on screen shows its label, over its obje
         .filter((a) => parseFloat(getComputedStyle(a).opacity) > 0.5)
         .map((a) => {
           const r = a.getBoundingClientRect();
-          return { href: a.getAttribute('href'), inBand: r.top >= header.bottom && r.bottom <= band.bottom && r.left >= 0 && r.right <= band.right };
+          const c = document.querySelector('.dio-clock')!.getBoundingClientRect();
+          return { href: a.getAttribute('href'), inBand: r.top >= header.bottom && r.bottom <= band.bottom && r.left >= 0 && r.right <= band.right, clearOfClock: r.right <= c.left || r.bottom <= c.top || r.top >= c.bottom };
         });
     });
-    expect(shown, id).toEqual([{ href: `#dio-${id}`, inBand: true }]);
+    expect(shown, id).toEqual([{ href: `#dio-${id}`, inBand: true, clearOfClock: true }]);
   }
 });
 
@@ -363,7 +379,7 @@ test('diorama: the day nav links each chapter by hour', async ({ page }) => {
     await expect(links.nth(i)).toHaveAttribute('href', `#dio-${s.id}`);
   }
   await expect(links.first()).toHaveAccessibleName('09:00 About Coffee');
-  await expect(links.last()).toHaveAccessibleName('22:00 Contact Lights out');
+  await expect(links.last()).toHaveAccessibleName('22:00 Contact End of the day');
 });
 
 test('diorama: on a phone the day nav names each hour by its scene @mobile', async ({ page }) => {
@@ -371,7 +387,7 @@ test('diorama: on a phone the day nav names each hour by its scene @mobile', asy
   await arrive(page);
   const links = page.getByRole('navigation', { name: 'The day' }).getByRole('link');
   await expect(links.first()).toHaveAccessibleName('09:00 Coffee');
-  await expect(links.last()).toHaveAccessibleName('22:00 Lights out');
+  await expect(links.last()).toHaveAccessibleName('22:00 End of the day');
 });
 
 /* ------------------------------------------------------------ Task 5: Experience as six hours */
@@ -745,13 +761,13 @@ async function firstVisit(page: Page, opts: { blockGl?: boolean } = {}) {
 }
 const record = (page: Page) => page.evaluate(() => (window as unknown as { __dio: { atDone: Record<string, unknown> | null; armedAfterDone: boolean } }).__dio);
 
-test('diorama: the arrival runs the minutes until the live room has drawn, builds it, turns 08:00 and hands over the page @mobile', async ({ page, context }) => {
+test('diorama: the arrival runs the minutes until the live room has drawn, puts it together, turns 08:00 and hands over the page @mobile', async ({ page, context }) => {
   await warmDiorama(context);
   await firstVisit(page);
   const html = page.locator('html');
   const curtain = page.locator('#site-intro .intro-dio');
   await expect(curtain).toBeVisible();
-  await expect(curtain.locator('.intro-dio__a')).toBeVisible();
+  await expect(curtain.locator('.intro-dio__clock')).toBeVisible();
   // It says what it is doing, in the page's language
   await expect(curtain.getByText('Building the room')).toBeVisible();
   // Nothing of the room shows before it is built: the curtain is the dark and the clock
@@ -810,7 +826,7 @@ test('diorama: a room not live by the curtain\'s cap opens the page on the still
   const html = page.locator('html');
   // A slow machine is worth waiting for: at 6s the curtain is still up, and still moving
   await page.waitForTimeout(6_000);
-  await expect(page.locator('#site-intro .intro-dio__a')).toBeVisible();
+  await expect(page.locator('#site-intro .intro-dio__clock')).toBeVisible();
   await expect(html).not.toHaveAttribute('data-intro', 'done');
   await expect(html).toHaveAttribute('data-intro', 'done', { timeout: 6_000 });
   await expect(html).not.toHaveAttribute('data-dio-intro', /.*/);
@@ -874,11 +890,9 @@ test('diorama: the first switch to it in a session plays the arrival from the to
   await page.evaluate(() => window.scrollTo({ top: 120, behavior: 'instant' }));
   await switchWorld(page, 'Diorama');
   const curtain = page.locator('#site-intro .intro-dio');
-  await expect(curtain.locator('.intro-dio__a')).toBeVisible();
+  await expect(curtain.locator('.intro-dio__clock')).toBeVisible();
   await expect(curtain.getByText('Building the room')).toBeVisible();
   await expect(curtain.locator('.intro-dio__still')).toBeHidden();
-  // The whole arrival: the clock waits large in the middle of the screen
-  await expect(curtain.locator('.intro-dio__clock')).not.toHaveCSS('transform', 'none');
   await curtainGone(page);
   await expect(html).toHaveAttribute('data-dio-intro', 'play');
   await expect(page.locator('.dio-clock')).toHaveText('07:59');
@@ -893,9 +907,8 @@ test('diorama: the first switch to it in a session plays the arrival from the to
   await expect(html).toHaveAttribute('data-design', 'arcade');
   await curtainGone(page);
   await switchWorld(page, 'Diorama');
-  // Lighter too: the clock waits in its corner, and the words only come if the wait goes on
-  await expect(curtain.locator('.intro-dio__a')).toBeVisible();
-  await expect(curtain.locator('.intro-dio__clock')).toHaveCSS('transform', 'none');
+  // Lighter too: the words only come if the wait goes on
+  await expect(curtain.locator('.intro-dio__clock')).toBeVisible();
   expect(await curtain.locator('.intro-dio__wait').evaluate((el) => +getComputedStyle(el).opacity)).toBeLessThan(0.5);
   await expect(html).toHaveAttribute('data-design', 'diorama');
   await curtainGone(page);
@@ -904,7 +917,7 @@ test('diorama: the first switch to it in a session plays the arrival from the to
   await expect(html).not.toHaveAttribute('data-dio-intro', /.*/, { timeout: 4_000 });
   expect(await flags(page)).toEqual(['play', 'page', '-', 'play', 'page', '-']);
   const [whole, quick] = await toPage(page);
-  expect(whole).toBeGreaterThan(2_300);
+  expect(whole).toBeGreaterThan(2_600);
   expect(quick).toBeLessThan(2_000);
   await expect(page.locator('header.fixed')).toHaveCSS('opacity', '1');
 });
@@ -969,8 +982,8 @@ test('diorama: without WebGL only the first switch tries the arrival, the next o
   await expect(html).toHaveAttribute('data-design', 'arcade');
   await curtainGone(page);
   await switchWorld(page, 'Diorama');
-  // The lit still and 08:00: never again the dark, for a room that cannot come
-  await expect(page.locator('#site-intro .intro-dio__b')).toBeVisible();
+  // The lit still: never again the dark, for a room that cannot come
+  await expect(page.locator('#site-intro .intro-dio__still')).toBeVisible();
   await expect(page.locator('#site-intro .intro-dio__wait')).toBeHidden();
   await expect(html).toHaveAttribute('data-design', 'diorama');
   await curtainGone(page);
@@ -1022,9 +1035,9 @@ test('diorama: while the room loads on a reload the page is there and the panel 
   await page.waitForTimeout(500);
   expect(await at()).toBeGreaterThan(before);
   await expect(page.locator('#hero .dio-still')).toBeHidden();
-  // The room has drawn: the clock with it, the loading gone, and the photo never came
+  // The room has drawn: its own clock with it (on the table), the loading gone, and the photo never came
   await expect(page.locator('.dio-stage[data-drawn] canvas')).toHaveCSS('opacity', '1', { timeout: 20_000 });
-  await expect(page.locator('.dio-clock')).toHaveCSS('opacity', '1');
+  await expect(page.locator('html')).toHaveAttribute('data-dio-table', '');
   await expect(wait).toHaveCSS('opacity', '0');
   await expect(page.locator('#hero .dio-still')).toBeHidden();
 });
@@ -1310,3 +1323,66 @@ for (const [id, hour] of [['dio-bees', '13:00'], ['dio-seva', '16:00']] as const
     expect(ratios[Math.floor(ratios.length * 0.05)], `clock ${hour}: 5th-percentile contrast`).toBeGreaterThanOrEqual(3);
   });
 }
+
+test('diorama: one clock at a time: the one on the table in the wide shots, the page\'s own on the close ones @mobile', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => { localStorage.setItem('design', 'diorama'); localStorage.setItem('lang', 'en'); sessionStorage.setItem('intro-seen', '1'); });
+  await page.goto('/');
+  await expect(page.locator('.dio-stage[data-drawn]')).toHaveCount(1, { timeout: 30_000 });
+  const html = page.locator('html');
+  const plate = page.locator('.dio-clock');
+  for (const [id, wide] of [['about', false], ['experience', false], ['contact', true], ['hero', true]] as const) {
+    if (id === 'hero') await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    else await page.evaluate((to) => document.getElementById(to)!.scrollIntoView({ behavior: 'instant' }), id);
+    if (wide) await expect(html, id).toHaveAttribute('data-dio-table', '');
+    else await expect(html, id).not.toHaveAttribute('data-dio-table', /.*/);
+    await expect(plate, id).toHaveCSS('opacity', wide ? '0' : '1');
+  }
+});
+
+test('diorama: he walks between the hours: never a jump, always a foot on the floor', async ({ page }) => {
+  await page.goto('/404');
+  // His body alone, a whole day of orders at 60 frames a second, out and back
+  const worst = await page.evaluate(async () => {
+    const at = '/src/components/designs/diorama/';
+    const [{ Akira }, { FIGURE }, { STATIONS }] = await Promise.all([import(/* @vite-ignore */ `${at}scene/akira/movement.ts`), import(/* @vite-ignore */ `${at}scene/akira/figure.ts`), import(/* @vite-ignore */ `${at}day.ts`)]);
+    const figure = Object.fromEntries(Object.entries(FIGURE as Record<string, (k: number) => unknown>).map(([k, make]) => [k, make(4)]));
+    const akira = new Akira(figure);
+    const dt = 1 / 60;
+    // The height of a foot's lowest point: its sole, at the heel and at the toe (a rested foot's, in the figure's own space)
+    const { bones, skeleton } = akira.rig;
+    const Vec = akira.group.position.constructor;
+    const sole = (name: string) => Math.min(...[-0.05, 0.1].map((z) => {
+      const inverse = skeleton.boneInverses[skeleton.bones.indexOf(bones[name])];
+      return new Vec(-inverse.elements[12], 0, z).applyMatrix4(inverse).applyMatrix4(bones[name].matrixWorld).y as number;
+    }));
+    let time = 0;
+    let last: number[] | null = null;
+    const max = { step: 0, rise: 0, lifted: 0, walked: 0, off: [] as string[] };
+    for (const s of [...STATIONS, ...[...STATIONS].reverse()]) {
+      const order = { place: s.place, gesture: s.gesture, mood: s.mood, turned: s.turned, gaze: null };
+      for (let k = 0; k < 9 * 60; k++) {
+        akira.update(order, (time += dt), dt, false);
+        akira.group.updateMatrixWorld(true);
+        const hip = akira.rig.bones.pelvis.matrixWorld.elements;
+        if (last) {
+          const step = Math.hypot(hip[12] - last[0], hip[14] - last[2]);
+          max.step = Math.max(max.step, step);
+          max.walked += step;
+          max.rise = Math.max(max.rise, Math.abs(hip[13] - last[1]));
+        }
+        last = [hip[12], hip[13], hip[14]];
+        if (akira.state.k >= 1) max.lifted = Math.max(max.lifted, Math.min(sole('footR'), sole('footL')));
+      }
+      if (akira.state.destination !== s.place || akira.state.toGo > 0.01) max.off.push(s.id);
+    }
+    return max;
+  });
+  // The room is 3.4 wide and he stands about 0.9 tall in it: 0.025 a frame is a brisk walk, a jump is ten times that
+  expect(worst.off).toEqual([]);
+  expect(worst.walked).toBeGreaterThan(3);
+  expect(worst.step).toBeLessThan(0.025);
+  expect(worst.rise).toBeLessThan(0.02);
+  // One sole is on the floor at every moment (the rug is a little higher than the boards)
+  expect(worst.lifted).toBeLessThan(0.02);
+});

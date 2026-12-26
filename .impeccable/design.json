@@ -1114,34 +1114,49 @@
           "#edeef4"
         ]
       },
-      "diorama-ground-morning": {
+      "diorama-ground-dawn": {
         "role": "neutral",
-        "displayName": "Morning Ground",
-        "canonical": "oklch(32.6% 0.015 252.3)",
+        "displayName": "Dawn Ground",
+        "canonical": "oklch(23.0% 0.034 271.0)",
         "tonalRamp": [
-          "#070c11",
-          "#20262c",
-          "#3c434a",
-          "#5b626a",
-          "#7c838b",
-          "#9fa6ae",
-          "#c2cad3",
-          "#e8eff9"
+          "#060a19",
+          "#1f2436",
+          "#3c4255",
+          "#5c6377",
+          "#7b8398",
+          "#9ca4bb",
+          "#c0c8e0",
+          "#e9eefe"
+        ]
+      },
+      "diorama-ground-day": {
+        "role": "neutral",
+        "displayName": "Day Ground",
+        "canonical": "oklch(24.2% 0.027 50.8)",
+        "tonalRamp": [
+          "#140803",
+          "#302219",
+          "#4e3f36",
+          "#705f56",
+          "#917f75",
+          "#b3a096",
+          "#d8c4ba",
+          "#feeadf"
         ]
       },
       "diorama-ground-night": {
         "role": "neutral",
         "displayName": "Night Ground",
-        "canonical": "oklch(23.0% 0.034 271.0)",
+        "canonical": "oklch(21.0% 0.020 302.9)",
         "tonalRamp": [
-          "#060a19",
-          "#1e2335",
-          "#393f52",
-          "#565d71",
-          "#788095",
-          "#99a1b7",
-          "#bcc3db",
-          "#e7eeff"
+          "#0d0912",
+          "#27232e",
+          "#44404c",
+          "#65616d",
+          "#85808e",
+          "#a7a2af",
+          "#cbc6d4",
+          "#f1ebfa"
         ]
       },
       "diorama-graphite-raised": {
@@ -1456,7 +1471,7 @@
       {
         "name": "diorama-clock-plate",
         "value": "background rgb(21 22 26 / 0.7); border 1px rgb(241 236 227 / 0.08); radius 0.16em; box-shadow 0 0.05em 0.2em rgb(0 0 0 / 0.22)",
-        "purpose": "Diorama's clock only: Paper digits hold over the lit window at 13:00 and 16:00. Legibility, not elevation. Replaced the radial pool, which read as a smudge."
+        "purpose": "Diorama's clock on the close shots: Paper digits hold over whatever stands behind them. Legibility, not elevation. On the wide shots the flip clock on the table tells the hour and the plate is hidden."
       }
     ],
     "motion": [
@@ -1597,7 +1612,7 @@
       },
       {
         "name": "diorama-curtain",
-        "value": "arrival: the loading on night ground #171c2d: clock large in the middle (scale 1.8, 1.35 under 1024px), minutes running 07:00 toward 07:59 over 10s (fast, then slower), a 2px Lamp line filling, the words Building the room; reveal 0.2s; holds until the live room has drawn, 10s cap; minutes run out in 260ms, clock flies to its corner over 400ms, cut; then the stage builds the model (cut 0.15s to 1.35s), turns 08:00 at 1.45s with the sun over 1.15s, lays the page from 2.45s (0.8s, copy from 0.35s), flag drops at 3.35s; skipped by wheel, swipe, key or pointer. A switch to it plays the arrival too (data-intro=switch; page with the room, within half a viewport of the top; fade in 0.15s, theme swaps at 0.17s, page to the top): whole the first time in a session (sessionStorage dio-arrived), then the quick build (data-dio-again: clock in its corner, line and words only after 0.5s, minutes run out in 140ms; cut 0.05s to 0.7s, 08:00 at 0.75s, sun over 0.85s, page from 1.3s). On a reload the panel runs the same loading (the clock and the night ground only at the top of the day); at the top the quick build then plays in the panel beside the page (data-dio-panel), deep in the day the room and its clock fade in over 400ms; the still only without a room or after 10s. Quick-change for a reader deep in the page, a page without the room, or no WebGL (dio-no-room): lit still, 08:00, fade from 0.4s over 0.3s, total 0.7s",
+        "value": "arrival: the loading on dawn ground #171c2d: clock large in the middle, minutes running 07:00 toward 07:59 over 10s (fast, then slower), a 2px Lamp line filling, the words Building the room; holds until the live room has drawn, 10s cap; minutes run out, the clock flies onto the flip clock on the table, cut; then the stage puts the model together piece by piece (0.1s to 1.6s), the hour turns 08:00, the blind opens and he wakes, walks to the rug and waves (1.7s to 4.5s), the page laid from 2.8s; a wheel, swipe, key or pointer runs the rest out in 0.6s. A switch to it plays the arrival too (data-intro=switch; page with the room, within half a viewport of the top): whole the first time in a session (sessionStorage dio-arrived), then the quick build (data-dio-again: 0.05s to 0.8s, morning to 2.4s, page from 1.3s). On a reload the panel runs the same loading (the clock only at the top of the day); at the top the quick build then plays in the panel beside the page (data-dio-panel), deep in the day the room and its clock fade in over 400ms; the still only without a room or after 10s. Quick-change for a reader deep in the page, a page without the room, or no WebGL (dio-no-room): the lit still, fade from 0.4s over 0.3s, total 0.7s",
         "purpose": "Diorama's intro curtain and quick-change in SiteIntro.astro; the arrival in scene/intro.ts and scene/useArrival.ts."
       }
     ],
@@ -1799,7 +1814,7 @@
       "refersTo": "diorama-lamp-button",
       "description": "The hero's action row on the hour's ground: the lit Email pill beside outline pills that turn Lamp Amber on hover. Below 1024px, on the ground; from 1024px the Email pill is an Ink fill on the day's page (hover Lamp Ink) and the others a 1px Ink outline.",
       "html": "<p class=\"ds-dpills\"><a class=\"ds-dpill ds-dpill--lamp\" href=\"#\">Email</a><a class=\"ds-dpill\" href=\"#experience\">View my work</a><a class=\"ds-dpill\" href=\"#\">Download CV</a></p>",
-      "css": ".ds-dpills{display:flex;flex-wrap:wrap;gap:.6rem;margin:0;padding:1.5rem;background:#2f353c}.ds-dpill{display:inline-flex;align-items:center;min-height:44px;padding:0 1.15rem;border:1px solid rgb(241 236 227 / .4);border-radius:999px;color:#f1ece3;font:600 .95rem/1.2 'Bricolage Grotesque Variable','Bricolage Grotesque',sans-serif;text-decoration:none;transition:border-color .2s ease,color .2s ease,background-color .2s ease}.ds-dpill:hover{border-color:#f2a65a;color:#f2a65a}.ds-dpill--lamp{border-color:#f2a65a;background:#f2a65a;color:#17181b}.ds-dpill--lamp:hover{background:#ffb873;color:#17181b}.ds-dpill:focus-visible{outline:2px solid #f2a65a;outline-offset:2px}"
+      "css": ".ds-dpills{display:flex;flex-wrap:wrap;gap:.6rem;margin:0;padding:1.5rem;background:#2a1c14}.ds-dpill{display:inline-flex;align-items:center;min-height:44px;padding:0 1.15rem;border:1px solid rgb(241 236 227 / .4);border-radius:999px;color:#f1ece3;font:600 .95rem/1.2 'Bricolage Grotesque Variable','Bricolage Grotesque',sans-serif;text-decoration:none;transition:border-color .2s ease,color .2s ease,background-color .2s ease}.ds-dpill:hover{border-color:#f2a65a;color:#f2a65a}.ds-dpill--lamp{border-color:#f2a65a;background:#f2a65a;color:#17181b}.ds-dpill--lamp:hover{background:#ffb873;color:#17181b}.ds-dpill:focus-visible{outline:2px solid #f2a65a;outline-offset:2px}"
     },
     {
       "name": "Diorama Day Page",
@@ -1807,7 +1822,7 @@
       "refersTo": "diorama-page",
       "description": "From 1024px: the room in a fixed panel on the left, the day as one paper page on the right, read like a planner. Each hour is a row under a hairline, its time in the margin level with the heading's first line; the hour being read is lit, the others rest at 40%.",
       "html": "<div class=\"ds-dsplit\"><div class=\"ds-droom\" aria-hidden=\"true\"><span class=\"ds-dclk\">10:30</span></div><div class=\"ds-dpage\"><section class=\"ds-drow\"><p class=\"ds-dhour\"><time datetime=\"10:30\">10:30</time></p><div><h3 class=\"ds-dco\">Seva / Appointally</h3><p class=\"ds-dmeta\">Senior Full-Stack Engineer <span>· Apr 2025 – Present</span></p><p class=\"ds-dres\">26 independent services built with Clean Architecture</p></div></section><section class=\"ds-drow ds-drest\"><p class=\"ds-dhour\"><time datetime=\"13:00\">13:00</time></p><div><h3 class=\"ds-dco\">AmbevTech / AB InBev · WMS</h3><p class=\"ds-dmeta\">Full-Stack Engineer <span>· Nov 2020 – Present</span></p></div></section></div></div>",
-      "css": ".ds-dsplit{display:grid;grid-template-columns:1fr 1.15fr;min-height:320px;font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',sans-serif}.ds-droom{position:relative;background:#2f353c}.ds-dclk{position:absolute;top:1rem;right:1rem;padding:.1em .3em;border:1px solid rgb(241 236 227 / .08);border-radius:.16em;background:rgb(21 22 26 / .7);color:#f1ece3;font:200 2rem/1 'Martian Mono Variable','Martian Mono',monospace;letter-spacing:-.04em}.ds-dpage{background:#f1ece3;color:#17181b;padding:.5rem 2rem 1.5rem 0}.ds-drow{display:grid;grid-template-columns:5rem minmax(0,1fr);align-items:baseline;padding:1.2rem 0 1.4rem;border-top:1px solid rgb(23 24 27 / .14);transition:opacity .45s ease}.ds-drest{opacity:.4}.ds-drest:hover{opacity:1}.ds-dhour{margin:0;padding-right:1rem;text-align:right;font:400 .78rem/1.2 'Martian Mono Variable','Martian Mono',monospace;color:#8f4a10}.ds-dco{margin:0 0 .4rem;font-size:1.5rem;font-weight:800;line-height:1.05;letter-spacing:-.03em}.ds-dmeta{margin:0 0 .8rem;font-weight:500;color:#4a4640}.ds-dmeta span{white-space:nowrap;font:400 .78rem 'Martian Mono Variable','Martian Mono',monospace}.ds-dres{margin:0;font-size:1.15rem;font-weight:700;line-height:1.3}"
+      "css": ".ds-dsplit{display:grid;grid-template-columns:1fr 1.15fr;min-height:320px;font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',sans-serif}.ds-droom{position:relative;background:#2a1c14}.ds-dclk{position:absolute;top:1rem;right:1rem;padding:.1em .3em;border:1px solid rgb(241 236 227 / .08);border-radius:.16em;background:rgb(21 22 26 / .7);color:#f1ece3;font:200 2rem/1 'Martian Mono Variable','Martian Mono',monospace;letter-spacing:-.04em}.ds-dpage{background:#f1ece3;color:#17181b;padding:.5rem 2rem 1.5rem 0}.ds-drow{display:grid;grid-template-columns:5rem minmax(0,1fr);align-items:baseline;padding:1.2rem 0 1.4rem;border-top:1px solid rgb(23 24 27 / .14);transition:opacity .45s ease}.ds-drest{opacity:.4}.ds-drest:hover{opacity:1}.ds-dhour{margin:0;padding-right:1rem;text-align:right;font:400 .78rem/1.2 'Martian Mono Variable','Martian Mono',monospace;color:#8f4a10}.ds-dco{margin:0 0 .4rem;font-size:1.5rem;font-weight:800;line-height:1.05;letter-spacing:-.03em}.ds-dmeta{margin:0 0 .8rem;font-weight:500;color:#4a4640}.ds-dmeta span{white-space:nowrap;font:400 .78rem 'Martian Mono Variable','Martian Mono',monospace}.ds-dres{margin:0;font-size:1.15rem;font-weight:700;line-height:1.3}"
     },
     {
       "name": "Diorama Hour Card (phones)",
@@ -1815,14 +1830,14 @@
       "refersTo": "diorama-card",
       "description": "Below 1024px, one hour, one paper card under the room's band: a role at 10:30, the company heading the hour, its result under the role line, and a details pill. The hour is visually hidden text (the clock in the band shows it).",
       "html": "<section class=\"ds-dch\"><div class=\"ds-dcard\"><p class=\"ds-sr\"><time datetime=\"10:30\">10:30</time> Architecture</p><h3 class=\"ds-dcard__title\">Seva / Appointally</h3><p class=\"ds-drole\">Senior Full-Stack Engineer <span>· Apr 2025 – Present</span></p><p class=\"ds-dimpact\">26 independent services built with Clean Architecture</p><p class=\"ds-dsum\">Building a multi-tenant SaaS for service businesses.</p><button type=\"button\" class=\"ds-dtoggle\" aria-expanded=\"false\">details</button><ul class=\"ds-dtags\"><li>TypeScript</li><li>NestJS</li><li>PostgreSQL</li></ul></div></section>",
-      "css": ".ds-dch{padding:1.5rem;background:#2f353c}.ds-dcard{width:min(30rem,100%);padding:1.4rem 1.5rem;border-radius:14px;background:#f1ece3;color:#17181b;font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',sans-serif}.ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.ds-dcard__title{margin:0 0 .4rem;font-size:clamp(1.4rem,2vw,1.75rem);font-weight:800;line-height:1.05;letter-spacing:-.03em}.ds-drole{margin:0 0 1rem;font-weight:500;color:#4a4640}.ds-drole span{white-space:nowrap;font-weight:400;font-family:'Martian Mono Variable','Martian Mono',monospace;font-size:.78rem}.ds-dimpact{margin:0 0 .6rem;font-size:1.15rem;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}.ds-dsum{margin:0 0 1rem;font-size:.95rem;line-height:1.55;color:#4a4640;max-width:62ch}.ds-dtoggle{min-height:44px;padding:0 1rem;border:1.5px solid #17181b;border-radius:999px;background:transparent;color:#17181b;font:600 .875rem/1 inherit;font-family:inherit;cursor:pointer}.ds-dtoggle:hover,.ds-dtoggle[aria-expanded='true']{background:#17181b;color:#f1ece3}.ds-dtoggle:focus-visible{outline:2px solid #17181b;outline-offset:2px}.ds-dtags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.9rem 0 0;padding:0;list-style:none}.ds-dtags li{padding:.15rem .6rem;border-radius:999px;background:rgb(23 24 27 / .1);font-size:.8125rem;font-weight:500;line-height:1.45}"
+      "css": ".ds-dch{padding:1.5rem;background:#2a1c14}.ds-dcard{width:min(30rem,100%);padding:1.4rem 1.5rem;border-radius:14px;background:#f1ece3;color:#17181b;font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',sans-serif}.ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.ds-dcard__title{margin:0 0 .4rem;font-size:clamp(1.4rem,2vw,1.75rem);font-weight:800;line-height:1.05;letter-spacing:-.03em}.ds-drole{margin:0 0 1rem;font-weight:500;color:#4a4640}.ds-drole span{white-space:nowrap;font-weight:400;font-family:'Martian Mono Variable','Martian Mono',monospace;font-size:.78rem}.ds-dimpact{margin:0 0 .6rem;font-size:1.15rem;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}.ds-dsum{margin:0 0 1rem;font-size:.95rem;line-height:1.55;color:#4a4640;max-width:62ch}.ds-dtoggle{min-height:44px;padding:0 1rem;border:1.5px solid #17181b;border-radius:999px;background:transparent;color:#17181b;font:600 .875rem/1 inherit;font-family:inherit;cursor:pointer}.ds-dtoggle:hover,.ds-dtoggle[aria-expanded='true']{background:#17181b;color:#f1ece3}.ds-dtoggle:focus-visible{outline:2px solid #17181b;outline-offset:2px}.ds-dtags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.9rem 0 0;padding:0;list-style:none}.ds-dtags li{padding:.15rem .6rem;border-radius:999px;background:rgb(23 24 27 / .1);font-size:.8125rem;font-weight:500;line-height:1.45}"
     },
     {
       "name": "Diorama Day Index",
       "kind": "nav",
       "refersTo": "diorama-index-row",
       "description": "From 1024px the day's navigation is the page's index under the hero's actions: every hour after 08:00, what it holds, and its scene, in ruled rows. The stage never moves them.",
-      "html": "<nav class=\"ds-dindex\" aria-label=\"The day\"><ol><li><a href=\"#\"><time>09:00</time> <span>About</span> <em>Coffee</em></a></li><li><a href=\"#\"><time>10:30</time> <span>Seva / Appointally</span> <em>Architecture</em></a></li><li><a href=\"#\"><time>13:00</time> <span>AmbevTech · WMS</span> <em>A bug</em></a></li><li><a href=\"#\"><time>22:00</time> <span>Contact</span> <em>Lights out</em></a></li></ol></nav>",
+      "html": "<nav class=\"ds-dindex\" aria-label=\"The day\"><ol><li><a href=\"#\"><time>09:00</time> <span>About</span> <em>Coffee</em></a></li><li><a href=\"#\"><time>10:30</time> <span>Seva / Appointally</span> <em>Architecture</em></a></li><li><a href=\"#\"><time>13:00</time> <span>AmbevTech · WMS</span> <em>A bug</em></a></li><li><a href=\"#\"><time>22:00</time> <span>Contact</span> <em>End of the day</em></a></li></ol></nav>",
       "css": ".ds-dindex{padding:1.25rem 1.5rem;background:#f1ece3}.ds-dindex ol{margin:0;padding:0;list-style:none;border-top:1px solid rgb(23 24 27 / .14)}.ds-dindex li{border-bottom:1px solid rgb(23 24 27 / .08)}.ds-dindex a{display:grid;grid-template-columns:4.25rem minmax(0,1fr) auto;align-items:baseline;gap:0 .75rem;min-height:2.5rem;padding:.6rem .25rem .55rem 0;color:#17181b;text-decoration:none;font-family:'Bricolage Grotesque Variable','Bricolage Grotesque',sans-serif}.ds-dindex time{font:400 .75rem 'Martian Mono Variable','Martian Mono',monospace;color:#8f4a10}.ds-dindex span{font-size:.95rem;font-weight:500;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.22em}.ds-dindex a:hover span,.ds-dindex a:focus-visible span{text-decoration-color:#8f4a10}.ds-dindex em{font:400 .6875rem 'Martian Mono Variable','Martian Mono',monospace;font-style:normal;color:#4a4640}.ds-dindex a:focus-visible{outline:2px solid #17181b;outline-offset:2px}"
     },
     {
@@ -1831,7 +1846,7 @@
       "refersTo": "diorama-hour-pin",
       "description": "Below 1024px the day's links are pins the stage places over their objects in the room's band, naming the scene: only the hour on screen shows, filled with the lamp, 44px.",
       "html": "<nav class=\"ds-dday\" aria-label=\"The day\"><ol><li><a href=\"#\" aria-current=\"true\"><time>09:00</time> Coffee</a></li><li><a href=\"#\"><time>10:30</time> Architecture</a></li><li><a href=\"#\"><time>13:00</time> A bug</a></li><li><a href=\"#\"><time>19:00</time> Study</a></li></ol></nav>",
-      "css": ".ds-dday{padding:1.25rem;background:#2f353c}.ds-dday ol{display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}.ds-dday a{display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding:0 .9rem;border:1px solid rgb(241 236 227 / .2);border-radius:999px;background:rgb(23 24 27 / .84);color:#f1ece3;font:400 .75rem/1.2 'Martian Mono Variable','Martian Mono',monospace;white-space:nowrap;text-decoration:none;transition:background-color .2s ease,color .2s ease,border-color .2s ease}.ds-dday time{color:#f2a65a}.ds-dday a:hover{border-color:#f2a65a}.ds-dday a[aria-current='true']{border-color:#f2a65a;background:#f2a65a;color:#17181b}.ds-dday a[aria-current='true'] time{color:inherit}.ds-dday a:focus-visible{outline:2px solid #f2a65a;outline-offset:2px}"
+      "css": ".ds-dday{padding:1.25rem;background:#2a1c14}.ds-dday ol{display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}.ds-dday a{display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding:0 .9rem;border:1px solid rgb(241 236 227 / .2);border-radius:999px;background:rgb(23 24 27 / .84);color:#f1ece3;font:400 .75rem/1.2 'Martian Mono Variable','Martian Mono',monospace;white-space:nowrap;text-decoration:none;transition:background-color .2s ease,color .2s ease,border-color .2s ease}.ds-dday time{color:#f2a65a}.ds-dday a:hover{border-color:#f2a65a}.ds-dday a[aria-current='true']{border-color:#f2a65a;background:#f2a65a;color:#17181b}.ds-dday a[aria-current='true'] time{color:inherit}.ds-dday a:focus-visible{outline:2px solid #f2a65a;outline-offset:2px}"
     },
     {
       "name": "Diorama Clock",
@@ -1839,7 +1854,7 @@
       "refersTo": "diorama-clock",
       "description": "The hour as the stage writes it, fixed in the room's top-right corner (the panel's from 1024px, the band's below), aria-hidden, on its own graphite plate so it reads over the lit window. The page never reaches it.",
       "html": "<div class=\"ds-dclockwrap\"><p class=\"ds-dclock\" aria-hidden=\"true\">10:43</p></div>",
-      "css": ".ds-dclockwrap{display:flex;justify-content:flex-end;padding:1.5rem 2rem;background:linear-gradient(90deg,#2f353c 55%,#cfe0ee 55%)}.ds-dclock{position:relative;margin:0;font:200 3rem/1 'Martian Mono Variable','Martian Mono',monospace;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#f1ece3}.ds-dclock::before{content:'';position:absolute;inset:-.12em -.2em;z-index:-1;border:1px solid rgb(241 236 227 / .08);border-radius:.16em;background:rgb(21 22 26 / .7);box-shadow:0 .05em .2em rgb(0 0 0 / .22)}"
+      "css": ".ds-dclockwrap{display:flex;justify-content:flex-end;padding:1.5rem 2rem;background:linear-gradient(90deg,#2a1c14 55%,#cfe0ee 55%)}.ds-dclock{position:relative;margin:0;font:200 3rem/1 'Martian Mono Variable','Martian Mono',monospace;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#f1ece3}.ds-dclock::before{content:'';position:absolute;inset:-.12em -.2em;z-index:-1;border:1px solid rgb(241 236 227 / .08);border-radius:.16em;background:rgb(21 22 26 / .7);box-shadow:0 .05em .2em rgb(0 0 0 / .22)}"
     },
     {
       "name": "Diorama Contact Action",

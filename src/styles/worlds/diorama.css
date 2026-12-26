@@ -1,11 +1,11 @@
-/* Diorama: one working day in Akira's room, a miniature seen from outside.
+/* Diorama: one working day in Akira's room, a miniature on a table.
    Tokens live in global.css under [data-design='diorama']; world rules are added here.
    One fixed stage holds the room for the whole page (scene/Stage.tsx).
    Wide screens (1024px up) split the page: the room in a fixed panel on the left,
    the day on the right as a paper page that scrolls like a planner, every hour in
    its margin. Phones and tablets: the room is a band under the header and each hour
-   is a paper card under it. The page ground is the hour's sky, dimmed (--dio-ground,
-   written by the stage each hour). Martian Mono sets the hours, labels and clock;
+   is a paper card under it. The page ground is the table's wood in the hour's light
+   (--dio-ground, written by the stage each hour). Martian Mono sets the hours, labels and clock;
    Bricolage Grotesque the rest. Classes here are used only in this world. */
 
 [data-design='diorama'] {
@@ -16,13 +16,13 @@
 }
 
 /* ---------- The page ground follows the hour ---------- */
-/* The home starts at 08:00: the stage's ground for that hour (sunAt(8).sky x 0.055, in linear light).
-   It matches the 08:00 still, so a page without WebGL has no seam; the live stage overrides it inline. */
+/* The home starts at 08:00: the stage's ground for that hour (GROUND.day in scene/Stage.tsx), the live stage
+   overrides it inline. */
 html[data-design='diorama']:has(.dio-stage) {
-  --dio-ground: #2f353c;
+  --dio-ground: #2a1c14;
 }
-/* A load at the top of the day waits on the dark the model is built out of (the stage's 07:59), so nothing jumps
-   when the room arrives. A load deep in the day, or one with no room to wait for, keeps the hour above. */
+/* A load at the top of the day waits on the dark before the sun (the stage's 07:59), so nothing jumps when the
+   room arrives. A load deep in the day, or one with no room to wait for, keeps the hour above. */
 html[data-design='diorama'][data-dio-room][data-dio-top]:not([data-dio-active]):has(.dio-stage) {
   --dio-ground: #171c2d;
 }
@@ -31,7 +31,7 @@ html[data-design='diorama'][data-dio-room][data-dio-top]:not([data-dio-active]):
 html[data-design='diorama']:not([data-dio-active]):has(.dio-stage) {
   scroll-behavior: auto;
 }
-/* No transition: the stage writes the ground as the hour moves, and the canvas clears to the same colour */
+/* No transition: the stage writes the ground as the hour moves */
 [data-design='diorama'] body {
   background: var(--dio-ground);
   transition: none;
@@ -196,15 +196,15 @@ html[data-dio-top] .dio-wait__clock {
   }
 }
 
-/* The 08:00 still, when there is no live room (no WebGL, or it failed or is very late). It is cropped to the
-   room, so it is laid whole and centred in the room's box, as the stage fits the live room. */
+/* The 08:00 still, when there is no live room (no WebGL, or it failed or is very late): the room on its table,
+   with wood and wall to spare on every side, so it fills its box whatever its shape. */
 .dio-still {
   position: absolute;
-  inset: 28px;
+  inset: 0;
   z-index: 1;
-  width: calc(100% - 56px);
-  height: calc(100% - 56px);
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   transition: opacity 0.4s ease;
 }
 .dio-still[data-gone] {
@@ -226,6 +226,10 @@ html[data-dio-top] .dio-wait__clock {
   color: var(--dio-paper);
   pointer-events: none;
   transition: opacity 0.4s ease;
+}
+/* The whole room in frame, the clock on its table tells the hour: two would only repeat it */
+html[data-dio-table] .dio-clock {
+  opacity: 0;
 }
 /* The clock's face: a graphite plate with a crisp edge, like a desk clock's display. Over the
    pale window (13:00, 16:00) the paper-white figures still read at display-type contrast. */
@@ -686,8 +690,8 @@ html[data-design='diorama'] :is(#about, #experience, #education, #skills, #proje
   }
 
   .dio-still {
-    top: calc(56px + 28px);
-    height: calc(100% - 56px - 56px);
+    top: 56px;
+    height: calc(100% - 56px);
   }
   .dio-stage {
     /* From the top of the window: the opaque header covers its first strip, and the stage frames the room below it */
@@ -941,9 +945,8 @@ html[data-design='diorama'] :is(#about, #experience, #education, #skills, #proje
     z-index: 40;
   }
   .dio-still {
-    inset: calc(64px + 10px) 10px 10px;
-    width: calc(100% - 20px);
-    height: calc(38svh - 20px);
+    top: 64px;
+    height: 38svh;
   }
   .dio-clock {
     top: calc(64px + 0.5rem);
@@ -1016,8 +1019,13 @@ html[data-design='diorama'] :is(#about, #experience, #education, #skills, #proje
     background: var(--accent);
     color: var(--dio-ink);
   }
-  .dio-day a[aria-current='true'] time {
-    color: inherit;
+  /* The clock beside it already shows the hour: the label names the scene, and the hour stays for screen readers */
+  .dio-day[data-mode='pinned'] a[aria-current='true'] time {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .dio-day a:focus {
     z-index: 1;
@@ -1160,8 +1168,7 @@ html[data-design='diorama'] :is(#about, #experience, #education, #skills, #proje
 /* The arrival (first visit): the model is built, then the day's page  */
 /* ================================================================== */
 /* SiteIntro arms it (data-dio-intro="play") and the stage plays it (scene/useArrival.ts): the room alone on
-   the ground while it is built and the hour turns, no header and no page (on phones the cards under the band
-   wait too); on "page" the copy comes in after
+   its table while it is put together and the hour turns, no header and no page; on "page" the copy comes in after
    the paper, and the flag drops once all of it has settled. Late in this file so it outranks the hour's
    lighting of the copy (data-dio-active, hover included). */
 html[data-design='diorama'][data-dio-intro] :is(header.fixed, footer, .dio-hero__inner, #main-content > :not(#hero)) {
@@ -1189,33 +1196,31 @@ html[data-dio-intro] .dio-stage canvas {
   transition: none;
 }
 
-/* Wide screens: the room stands centred on the whole screen, its clock with it, and glides back to its panel
-   as the paper is laid from the right edge (the page's paper as a background that grows, so the fixed stage
-   inside the page is never moved or clipped by it) */
+/* The canvas is the whole window while the arrival plays: the room stands in the middle of it, and the stage's
+   driver glides it to its place as the page is laid (scene/Stage.tsx). Wide screens: the paper comes in from the
+   right edge (as a background that grows, so the fixed stage inside the page is never moved or clipped by it). */
 @media (min-width: 1024px) {
+  html[data-design='diorama'][data-dio-intro] .dio-stage {
+    right: 0;
+  }
   html[data-design='diorama'][data-dio-intro]:has(.dio-stage) #main-content {
     background: linear-gradient(var(--dio-paper), var(--dio-paper)) no-repeat right top / 100% 100%;
   }
   html[data-design='diorama'][data-dio-intro='play']:has(.dio-stage) #main-content {
     background-size: 0% 100%;
   }
-  html[data-design='diorama'][data-dio-intro='play'] :is(.dio-stage, .dio-clock) {
-    transform: translateX(calc(var(--dio-col) / 2));
-  }
   html[data-design='diorama'][data-dio-intro='page']:has(.dio-stage) #main-content {
     transition: background-size 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  html[data-design='diorama'][data-dio-intro='page'] :is(.dio-stage, .dio-clock) {
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  }
 }
-/* Phones and tablets: the band, room and clock, stands at the middle of the screen, and rises to its place under
-   the header as the copy comes in */
+/* Phones and tablets: the table draws up to the band, and the copy comes in under it */
 @media (max-width: 1023px) {
-  html[data-design='diorama'][data-dio-intro='play'] :is(.dio-stage, .dio-clock) {
-    transform: translateY(calc(31svh - 64px));
+  html[data-design='diorama'][data-dio-intro] .dio-stage {
+    height: 100lvh;
+    clip-path: inset(0);
   }
-  html[data-design='diorama'][data-dio-intro='page'] :is(.dio-stage, .dio-clock) {
-    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  html[data-design='diorama'][data-dio-intro='page'] .dio-stage {
+    clip-path: inset(0 0 calc(100lvh - 64px - 38svh) 0);
+    transition: clip-path 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }

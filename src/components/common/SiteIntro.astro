@@ -164,12 +164,15 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
 
   <!-- Diorama: the loading. On the dark, the minutes run toward 07:59 over a line of lamp
        light until the live room has drawn (data-intro-hold="arrival": the hero says so); they
-       run out, the clock goes to its corner, and the curtain cuts to the stage, which builds
-       the model and turns the hour (scene/intro.ts). The page beneath is armed for it
-       (data-dio-intro). On a quick change, the lit still and 08:00. -->
+       run out, the clock lands on the one that stands on the table, and the curtain clears to
+       the stage, which puts the model together and turns the hour (scene/intro.ts). The page
+       beneath is armed for it (data-dio-intro). On a quick change, the lit still. -->
   <div class="intro intro-dio" data-design-show="diorama" data-intro-no-font-wait data-intro-hold="arrival">
-    <img class="intro-dio__still" src="/images/diorama/room-0800.webp" alt="" width="1200" height="1219" loading="lazy" decoding="async" />
-    <p class="intro-dio__clock"><span class="intro-dio__a">07:<span class="dio-mm"><span class="dio-reel">{minutes.map((m) => <span>{m}</span>)}</span></span></span><span class="intro-dio__b">08:00</span></p>
+    <picture>
+      <source media="(max-width: 1023px)" srcset="/images/diorama/room-0800-band.webp" width="1200" height="800" />
+      <img class="intro-dio__still" src="/images/diorama/room-0800.webp" alt="" width="1200" height="1300" loading="lazy" decoding="async" />
+    </picture>
+    <p class="intro-dio__clock">07:<span class="dio-mm"><span class="dio-reel">{minutes.map((m) => <span>{m}</span>)}</span></span></p>
     <div class="intro-dio__wait"><span class="dio-wait__line"><i></i></span><p class="dio-wait__says"><T k="diorama.loading" /></p></div>
   </div>
 
@@ -288,23 +291,7 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
       block.style.setProperty('--iy', Math.round(c.bottom - 0.6455 * h) + 'px');
     }
 
-    // Diorama: the loading's clock, large in the middle of the screen over its line and its words.
-    var dioPlacing = null;
     var dioMoves = [];
-    function dioPlace(block) {
-      var clock = block.querySelector('.intro-dio__clock');
-      clock.style.transform = '';
-      if ('dioAgain' in html.dataset) return;
-      var r = clock.getBoundingClientRect();
-      var scale = window.innerWidth >= 1024 ? 1.8 : 1.35;
-      var middle = window.innerHeight * 0.47;
-      clock.style.transform = 'translate(' + (window.innerWidth / 2 - (r.left + r.width / 2)) + 'px, ' + (middle - 30 - (r.top + r.height / 2)) + 'px) scale(' + scale + ')';
-      block.style.setProperty('--dio-wait-y', (middle + (r.height * scale) / 2 - 12) + 'px');
-    }
-    function dioStopPlacing() {
-      if (dioPlacing) window.removeEventListener('resize', dioPlacing);
-      dioPlacing = null;
-    }
 
     // Something this session remembers. Storage out of reach reads as yes: no room (the short curtain).
     function sessionMark(key, mark) {
@@ -321,9 +308,9 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
     // once the theme has swapped underneath on a quick change, so the incoming
     // hero is laid out and can be measured. A paced stage calls done() when its
     // sequence is over; otherwise a holding curtain is due at its reveal.
-    // shown() runs once the curtain is on screen and can be measured; leave() when
-    // a holding curtain may go, to finish its own business first and then call
-    // done(); finish() as the curtain goes, told whether the hero reported ready.
+    // leave() runs when a holding curtain may go, to finish its own business first
+    // and then call done(); finish() as the curtain goes, told whether the hero
+    // reported ready.
     // cap is how long a holding curtain waits for its hero on arrival, in ms.
     var stages = {
       engineer: {
@@ -340,7 +327,7 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
       cartoon: {
         start: function (block) { cartPlace(block); }
       },
-      // Diorama: the page beneath is armed for the arrival (the room alone, centred); a curtain
+      // Diorama: the page beneath is armed for the arrival (the room alone, the whole window); a curtain
       // that ends before the hero has its room on screen (the cap, a click) disarms it. Most
       // visitors reach this world through the switcher (Editorial is the default), so a switch
       // plays the arrival too, whole the first time in a session and quick after that (useArrival
@@ -359,18 +346,9 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
           else delete html.dataset.dioAgain;
           sessionMark('dio-arrived', true);
         },
-        // The clock waits large in the middle of the screen, or in its corner for someone
-        // who has seen the arrival; a window resized or a face arriving places it again
-        shown: function (block, mode) {
-          if (mode === 'quick') return;
-          dioPlacing = function () { dioPlace(block); };
-          dioPlacing();
-          if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (dioPlacing) dioPlacing(); });
-          window.addEventListener('resize', dioPlacing);
-        },
-        // The room is ready: the minutes run out to 07:59 and the clock goes to its corner
+        // The room is ready: the minutes run out to 07:59 and the clock lands on the one on the table, where the
+        // stage says that is (--dio-face: the middle of its face and its width, see scene/Stage.tsx)
         leave: function (block, mode, done) {
-          dioStopPlacing();
           var reel = block.querySelector('.dio-reel');
           var line = block.querySelector('.dio-wait__line i');
           var clock = block.querySelector('.intro-dio__clock');
@@ -390,23 +368,27 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
           );
           dioMoves = [run, line.animate([{ transform: filled }, { transform: 'scaleX(1)' }], { duration: ms, easing: 'ease-out', fill: 'forwards' })];
           run.finished.then(function () {
-            if (quickly) { done(); return; }
-            dioMoves.push(block.querySelector('.intro-dio__wait').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }));
-            var fly = clock.animate([{ transform: clock.style.transform }, { transform: 'none' }], { duration: 400, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+            var face = getComputedStyle(html).getPropertyValue('--dio-face').trim().split(' ').map(Number);
+            if (face.length < 3) { done(); return; }
+            var r = clock.getBoundingClientRect();
+            var to = 'translate(' + (face[0] - (r.left + r.width / 2)) + 'px, ' + (face[1] - (r.top + r.height / 2)) + 'px) rotate(-6deg) scale(' + (face[2] * 0.86) / r.width + ')';
+            dioMoves.push(block.querySelector('.intro-dio__wait').animate([{ opacity: getComputedStyle(block.querySelector('.intro-dio__wait')).opacity }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
+            var fly = clock.animate([{ transform: 'none' }, { transform: to }], { duration: quickly ? 300 : 460, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'forwards' });
             dioMoves.push(fly);
-            fly.finished.then(done, done);
+            fly.finished.then(function () {
+              var clears = block.animate([{ opacity: 1 }, { opacity: 0 }], { duration: quickly ? 180 : 260, easing: 'ease-out', fill: 'forwards' });
+              dioMoves.push(clears);
+              return clears.finished;
+            }).then(done, done);
           }, done);
         },
         // Whoever has waited out the curtain gets the photo at once, not a bare panel
         finish: function (block, mode, ready) {
           // The curtain is used again on the next switch
-          dioStopPlacing();
           dioMoves.forEach(function (move) { move.cancel(); });
           dioMoves = [];
           block.querySelector('.dio-reel').style.animation = '';
           block.querySelector('.dio-wait__line i').style.animation = '';
-          block.querySelector('.intro-dio__clock').style.transform = '';
-          block.style.removeProperty('--dio-wait-y');
           if (mode === 'quick' || ready) return;
           delete html.dataset.dioIntro;
           delete html.dataset.dioRoom;
@@ -566,7 +548,6 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
         s.applyTimer = setTimeout(applyTheme, 170);
         if (mode === 'quick' && holds && !stage.paced) later(due, 450);
       }
-      if (stage.shown) stage.shown(block, mode);
       // No curtain to show: an empty layer would only hold the page back and swallow the first click
       if (!block) finish();
       return s;
@@ -984,32 +965,33 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
   @keyframes cart-cut { to { visibility: hidden; } }
 
   /* ---------- Diorama ---------- */
-  /* The loading: on the night ground the minutes run toward 07:59 until the live room has drawn (the reel and the
-     line are in worlds/diorama.css). The clock's place is where the page has it while the arrival plays (the room
-     centred on the screen); the script stands it large in the middle while it waits and flies it home. The stage's
-     ground at 07:59 is this night blue, so the cut to the stage adds the room and nothing else. */
+  /* The loading: on the dark before the sun the minutes run toward 07:59 until the live room has drawn (the reel and
+     the line are in worlds/diorama.css), large in the middle of the screen; then the script lands the clock on the one
+     that stands on the table, and the curtain clears off it. */
   .intro-dio {
+    --dio-size: 5.4rem;
     background: #171c2d;
   }
   .intro-dio::before,
-  .intro-dio__still,
-  .intro-dio__b {
+  .intro-dio picture {
     display: none;
   }
   .intro-dio__clock {
     position: fixed;
-    top: calc(64px + 1rem);
-    right: calc(var(--dio-col, 46vw) / 2 + 1.5rem);
-    margin: 0;
+    left: 0;
+    right: 0;
+    top: calc(47% - 30px - var(--dio-size) / 2);
+    display: flex;
+    width: max-content;
+    margin: 0 auto;
     font-family: var(--font-dio-mono, 'Martian Mono Variable', ui-monospace, monospace);
     font-weight: 200;
-    font-size: 3rem;
+    font-size: var(--dio-size);
     line-height: 1;
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
     color: var(--dio-paper, #f1ece3);
   }
-  /* The page clock's graphite plate (see .dio-clock::before), so nothing changes as the curtain lifts */
   .intro-dio__clock::before {
     content: '';
     position: absolute;
@@ -1020,13 +1002,10 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
     background: rgb(21 22 26 / 0.7);
     box-shadow: 0 0.05em 0.2em rgb(0 0 0 / 0.22);
   }
-  .intro-dio__a {
-    display: inline-flex;
-  }
   .intro-dio__wait {
     position: fixed;
     left: 50%;
-    top: var(--dio-wait-y, 50%);
+    top: calc(47% + var(--dio-size) / 2 - 12px);
     width: min(18rem, 64vw);
     transform: translateX(-50%);
   }
@@ -1039,40 +1018,25 @@ const minutes = Array.from({ length: 60 }, (_, m) => String(m).padStart(2, '0'))
     to { opacity: 1; }
   }
 
-  /* Quick change: no dark and no build; the lit still and its clock, already turned, where the page has them
-     (the panel left of the day's page on wide screens, the band under the header on phones and tablets).
-     The still is cropped to the room and laid whole in that box, as the stage fits the live room. */
+  /* Quick change: no dark and no build; the lit still where the page has the room (the panel left of the day's page
+     on wide screens, the band under the header on phones and tablets), filling that box as the page's own does. */
   html[data-intro='quick'] .intro-dio {
-    background: #15161a;
+    background: #2a1c14;
     animation: dio-out 0.3s ease-in 0.4s forwards;
   }
-  /* The page's 08:00 ground under the still, so its edges never show */
-  html[data-intro='quick'] .intro-dio::before {
-    content: '';
-    display: block;
+  html[data-intro='quick'] .intro-dio picture { display: block; }
+  .intro-dio__still {
     position: absolute;
-    inset: 0;
-    background: #2f353c;
+    top: 56px;
+    left: 0;
+    width: calc(100% - var(--dio-col, 46vw));
+    height: calc(100% - 56px);
+    object-fit: cover;
   }
-  html[data-intro='quick'] .intro-dio__still {
-    display: block;
-    position: absolute;
-    top: calc(56px + 28px);
-    left: 28px;
-    width: calc(100% - var(--dio-col, 46vw) - 56px);
-    height: calc(100% - 56px - 56px);
-    object-fit: contain;
-  }
-  html[data-intro='quick'] :is(.intro-dio__a, .intro-dio__wait) { display: none; }
-  html[data-intro='quick'] .intro-dio__b { display: inline; }
-  @media (min-width: 1024px) {
-    html[data-intro='quick'] .intro-dio__clock { right: calc(var(--dio-col, 46vw) + 1.5rem); }
-  }
+  html[data-intro='quick'] :is(.intro-dio__clock, .intro-dio__wait) { display: none; }
   @media (max-width: 1023px) {
-    html[data-intro='quick'] .intro-dio__still { top: calc(64px + 10px); left: 10px; width: calc(100% - 20px); height: calc(38svh - 20px); }
-    /* On arrival the band stands at the middle of the screen (31svh down from its place), its clock with it */
-    .intro-dio__clock { top: calc(31svh + 0.5rem); right: 0.75rem; font-size: 2.5rem; }
-    html[data-intro='quick'] .intro-dio__clock { top: calc(64px + 0.5rem); }
+    .intro-dio { --dio-size: 3.375rem; }
+    .intro-dio__still { top: 64px; width: 100%; height: 38svh; }
   }
   @keyframes dio-out { to { opacity: 0; } }
 
