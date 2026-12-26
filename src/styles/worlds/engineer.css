@@ -8,12 +8,15 @@
 }
 
 .rfc-col {
-  max-width: 72ch;
   margin-inline: auto;
   font-family: 'Courier Prime', monospace;
   font-size: clamp(0.9375rem, 0.86rem + 0.3vw, 1.0625rem);
   line-height: 1.55;
   color: var(--text);
+}
+/* Only in the active world: ch is measured in the face itself, so the rule would fetch it for every other world too */
+[data-design='engineer'] .rfc-col {
+  max-width: 72ch;
 }
 .rfc-col a {
   color: var(--accent);

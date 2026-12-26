@@ -52,4 +52,4 @@ Defined in `tsconfig.json`: `@/*` → `src/*`, `@components/*`, `@layouts/*`, `@
 - TypeScript strict mode. JSX uses `react-jsx` import source.
 - React components are `.tsx`, Astro components are `.astro`.
 - Data files (`src/data/`) export typed arrays/objects consumed by both Astro and React components.
-- Fonts are self-hosted via `@fontsource` packages, except Clash Display (fontshare CDN).
+- Fonts are self-hosted via `@fontsource` packages, except Clash Display: Astro's experimental fonts API (`astro.config.mjs`) fetches it from Fontshare at build time and serves it from the site as `--font-clash`. Its licence forbids redistribution, so never commit the font files.

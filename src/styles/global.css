@@ -112,7 +112,7 @@
   --border: #d4d0c8;
   --card: #ffffff;
   --card-hover: #f9f8f5;
-  --font-heading: 'Clash Display', sans-serif;
+  --font-heading: var(--font-clash);
   --font-body: 'DM Sans Variable', sans-serif;
   --radius-card: 0px;
   --radius-btn: 0px;

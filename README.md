@@ -38,7 +38,7 @@ English is the default, with Portuguese at `/pt/`. UI strings live in `src/i18n/
 - **Animations:** Motion (framer-motion)
 - **3D:** Three.js + React Three Fiber + drei (Avant-garde, Diorama)
 - **Blog:** Content Collections + MDX
-- **Fonts:** self-hosted via `@fontsource`, except Clash Display (Fontshare)
+- **Fonts:** self-hosted via `@fontsource`; Clash Display is fetched from Fontshare at build time
 - **Tests:** Playwright
 
 ## Project Structure

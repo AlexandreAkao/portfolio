@@ -595,7 +595,7 @@ Eight self-contained palettes, each a dark or paper neutral family plus one acce
 
 ## Typography
 
-**Display Font:** per world. Engineer: Courier Prime (monospace). Avant-garde: Poppins (sans-serif). Editorial: Clash Display (sans-serif, served from Fontshare). Arcade: Bungee (sans-serif, single weight). Terminal: JetBrains Mono (monospace). Tape: Big Shoulders Display (condensed sans-serif, 800 and 900). Cartoon: Londrina Solid (hand-lettered sans-serif, 900). Diorama: Bricolage Grotesque Variable (grotesk, 800).
+**Display Font:** per world. Engineer: Courier Prime (monospace). Avant-garde: Poppins (sans-serif). Editorial: Clash Display (sans-serif, 600 and 700, fetched from Fontshare at build time and served from the site). Arcade: Bungee (sans-serif, single weight). Terminal: JetBrains Mono (monospace). Tape: Big Shoulders Display (condensed sans-serif, 800 and 900). Cartoon: Londrina Solid (hand-lettered sans-serif, 900). Diorama: Bricolage Grotesque Variable (grotesk, 800).
 **Body Font:** per world. Engineer: Courier Prime (monospace, the same face). Avant-garde: Inter (sans-serif). Editorial: DM Sans Variable (sans-serif). Arcade: Outfit (sans-serif). Terminal: JetBrains Mono (monospace, the same face). Tape: Big Shoulders Text (condensed sans-serif, 500 to 800). Cartoon: Jost Variable (geometric sans-serif, 400 to 700). Diorama: Bricolage Grotesque Variable (the same face, 400 to 700).
 **Label/Mono Font:** JetBrains Mono (monospace) for the design switcher label, inline code, and code blocks in every world. Diorama sets its hours (the clock, the page's margin, the index), dates, scene names, and the day's pins in Martian Mono Variable (the world-only `--font-dio-mono`).
 

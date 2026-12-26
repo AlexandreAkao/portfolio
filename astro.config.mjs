@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
@@ -35,7 +35,24 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
+  experimental: {
+    // Editorial's face, fetched from Fontshare at build time and served from this site. Its licence
+    // allows self-hosting but not redistribution, so the files stay out of this public repository.
+    fonts: [
+      {
+        provider: fontProviders.fontshare(),
+        name: 'Clash Display',
+        cssVariable: '--font-clash',
+        weights: [600, 700],
+        fallbacks: ['sans-serif'],
+      },
+    ],
+  },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Small font subsets stay files: inlined, every page downloads them whether it sets them or not
+      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+    },
   },
 });
