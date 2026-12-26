@@ -58,6 +58,7 @@ One body of content rendered through eight complete, switchable visual identitie
 
 - Name: Alexandre Akira. Title: Senior Software Engineer / Desenvolvedor de Software Sênior.
 - Tagline in copy: "Building scalable distributed systems, modern web applications, and AI-powered solutions."
+- **Confirmed decision (2026-12-25):** under the tagline the hero names the technologies that span the career (C#/.NET, Node.js, TypeScript, React, AWS, Azure, Kubernetes; `heroStack` in `src/data/skills.ts`), and each role in Experience shows its main ones before the details (`stack` in `src/data/experience.ts`, the same list as that role's line in the CV). The user kept the tagline and turned down one naming the AB InBev warehouse platform, so the introduction is not tied to a single employer.
 - Voice as written: first person, direct, confident, metric-led.
 - Assets: avatar at `src/assets/images/avatar.jpeg` (also `public/images/avatar.jpeg` for Open Graph), favicon at `public/favicon.svg`. No logo or wordmark beyond the name.
 

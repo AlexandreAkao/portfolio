@@ -1,17 +1,21 @@
 import { useId, useRef, useState } from 'react';
 import { motion, useInView } from 'motion/react';
-import type { Experience } from '@data/experience';
+import { moreTech, type Experience } from '@data/experience';
 import { useLocale } from '@i18n/useLocale';
 import { t, type Locale } from '@i18n/utils';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 
 interface Props {
   experiences: Experience[];
 }
 
+const techClass = 'border-b border-text-secondary/30 pb-0.5 text-xs text-text-secondary transition-colors hover:border-accent hover:text-accent';
+
 /**
- * One role as a news item: its result is the lede, always in view; the bullets
- * and the stack sit behind "details", each role with its own toggle.
+ * One role as a news item: its result is the lede, always in view with the main
+ * technologies; the bullets and the rest of the stack sit behind "details", each
+ * role with its own toggle.
  */
 function Story({ entry, locale, lede }: { entry: Experience; locale: Locale; lede: 'impact' | 'summary' }) {
   const [expanded, setExpanded] = useState(false);
@@ -26,6 +30,8 @@ function Story({ entry, locale, lede }: { entry: Experience; locale: Locale; led
         <p className="max-w-[36rem] text-lg font-medium leading-snug text-text">{leadText}</p>
       )}
       {context && <p className="mt-2 max-w-[36rem] text-sm leading-relaxed text-text-secondary">{context}</p>}
+
+      <TechList items={entry.stack} kind="main" locale={locale} className="mt-3 flex flex-wrap gap-x-3 gap-y-2" itemClassName={techClass} />
 
       {hasDetails && (
         <button
@@ -51,18 +57,7 @@ function Story({ entry, locale, lede }: { entry: Experience; locale: Locale; led
               ))}
             </ul>
           )}
-          {entry.tech.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {entry.tech.map((techItem) => (
-                <span
-                  key={techItem}
-                  className="border-b border-text-secondary/30 pb-0.5 text-xs text-text-secondary transition-colors hover:border-accent hover:text-accent"
-                >
-                  {techItem}
-                </span>
-              ))}
-            </div>
-          )}
+          <TechList items={moreTech(entry)} kind="more" locale={locale} className="mt-3 flex flex-wrap gap-x-3 gap-y-2" itemClassName={techClass} />
         </div>
       )}
     </>

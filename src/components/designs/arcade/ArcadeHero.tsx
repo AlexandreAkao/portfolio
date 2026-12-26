@@ -6,15 +6,17 @@ import CurrentCompanies from '@components/ui/CurrentCompanies';
 import KeepWords from '@components/ui/KeepWords';
 import DesignInvite from '@components/ui/DesignInvite';
 import { cvUrls } from '@data/social';
+import { heroStack } from '@data/skills';
 import ErrorBoundary from '@components/ui/ErrorBoundary';
 import HeroFallback from '@components/ui/HeroFallback';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 
 function ArcadeHeroInner() {
   const locale = useLocale();
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center max-sm:pt-2.5">
       <motion.p
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -55,31 +57,48 @@ function ArcadeHeroInner() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.4 }}
-        className="mb-6 max-w-xl text-base text-text-secondary md:mb-8 md:text-lg"
+        className="max-w-xl text-base text-text-secondary md:text-lg"
       >
         {t('hero.tagline', locale)}
       </motion.p>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.6 }}
-        className="flex flex-wrap gap-4"
-      >
-        <a
-          href="#experience"
-          className="rounded-btn border-2 border-accent bg-accent px-6 py-3 text-sm font-bold uppercase tracking-wide text-[#0f0d0e] transition-colors hover:bg-accent-hover"
+      {/* On the narrowest phones the actions come first, so the CV stays on the first screen */}
+      <div className="mt-4 flex flex-col items-center gap-6 max-[374px]:mt-6 max-[374px]:flex-col-reverse md:gap-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
         >
-          {t('hero.cta.work', locale)}
-        </a>
-        <a
-          href={cvUrls[locale]}
-          download
-          className="rounded-btn border-2 border-accent px-6 py-3 text-sm font-bold uppercase tracking-wide text-accent transition-colors hover:bg-accent/10"
+          <TechList
+            items={heroStack}
+            kind="main"
+            locale={locale}
+            className="flex max-w-xl flex-wrap justify-center gap-2"
+            itemClassName="rounded-full bg-text/10 px-3 py-1 text-sm font-semibold text-text"
+          />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.6 }}
+          className="flex flex-wrap gap-4"
         >
-          {t('hero.cta.cv', locale)}
-        </a>
-      </motion.div>
+          <a
+            href="#experience"
+            className="rounded-btn border-2 border-accent bg-accent px-6 py-3 text-sm font-bold uppercase tracking-wide text-[#0f0d0e] transition-colors hover:bg-accent-hover"
+          >
+            {t('hero.cta.work', locale)}
+          </a>
+          <a
+            href={cvUrls[locale]}
+            download
+            className="rounded-btn border-2 border-accent px-6 py-3 text-sm font-bold uppercase tracking-wide text-accent transition-colors hover:bg-accent/10"
+          >
+            {t('hero.cta.cv', locale)}
+          </a>
+        </motion.div>
+      </div>
 
       <SocialLinks delay={0.8} className="mt-8 justify-center" />
       <DesignInvite world="arcade" locale={locale} delay={1.0} className="mt-6" />

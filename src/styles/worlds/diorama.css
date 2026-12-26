@@ -388,6 +388,13 @@ html[data-dio-top] .dio-wait__clock {
   line-height: 1.55;
   color: var(--dio-ink-2);
 }
+/* The main technologies: under the hero's tagline, and between a role's summary and its details */
+.dio-tagline + .dio-tags {
+  margin-top: 0.9rem;
+}
+.dio-chapter--role .dio-card__body > .dio-tags {
+  margin-bottom: 1rem;
+}
 .dio-toggle {
   min-height: 44px;
   padding: 0 1rem;
@@ -1086,6 +1093,10 @@ html[data-design='diorama'] :is(#about, #experience, #education, #skills, #proje
   }
   .dio-tagline {
     color: var(--text-secondary);
+  }
+  .dio-tagline + .dio-tags li {
+    background: rgb(241 236 227 / 0.12);
+    color: var(--text);
   }
   .dio-hero__more {
     margin-top: 0.75rem;

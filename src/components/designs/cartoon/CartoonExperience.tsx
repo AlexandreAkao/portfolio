@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import type { Experience } from '@data/experience';
+import { moreTech, type Experience } from '@data/experience';
 import { useLocale } from '@i18n/useLocale';
 import { t, type Locale } from '@i18n/utils';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 
 interface Props {
   experiences: Experience[];
@@ -10,7 +11,7 @@ interface Props {
 
 const isActive = (e: Experience) => e.period.en.endsWith('Present');
 
-/** One role as a screen credit: the company lettered, the role and run beneath, the result, details behind a ticket. */
+/** One role as a screen credit: the company lettered, the role and run beneath, the result, the main technologies, details behind a ticket. */
 function Credit({ entry, locale, employer }: { entry: Experience; locale: Locale; employer?: string }) {
   const sub = !!employer;
   const [open, setOpen] = useState(false);
@@ -31,6 +32,7 @@ function Credit({ entry, locale, employer }: { entry: Experience; locale: Locale
       </p>
       {entry.impact && <p className="cartoon-credit__impact">{entry.impact[locale]}</p>}
       {entry.summary[locale] && <p className="cartoon-credit__sum">{entry.summary[locale]}</p>}
+      <TechList items={entry.stack} kind="main" locale={locale} className="cartoon-tags" />
       {hasDetails && (
         <button type="button" className="cartoon-ticket cartoon-ticket--sm" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? `− ${t('experience.collapse', locale)}` : `+ ${t('experience.details', locale)}`}
@@ -45,13 +47,7 @@ function Credit({ entry, locale, employer }: { entry: Experience; locale: Locale
               ))}
             </ul>
           )}
-          {entry.tech.length > 0 && (
-            <ul className="cartoon-tags">
-              {entry.tech.map((tech) => (
-                <li key={tech}>{tech}</li>
-              ))}
-            </ul>
-          )}
+          <TechList items={moreTech(entry)} kind="more" locale={locale} className="cartoon-tags" />
         </>
       )}
     </article>

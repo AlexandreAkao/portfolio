@@ -236,6 +236,13 @@
   .term {
     font-size: 0.875rem;
   }
+  /* The hero's session runs tighter after its first command, so the file keys stay on a phone's first screen */
+  .term-hero .term-pl ~ .term-pl {
+    margin-top: 0.7em;
+  }
+  .term-hero .term-out {
+    margin-bottom: 0.25em;
+  }
   .term-ls tr {
     display: block;
     padding: 0.25em 0;

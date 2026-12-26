@@ -386,6 +386,19 @@
   }
 }
 
+/* The narrowest phones: the tickets come before the technologies, so the CV stays on the first screen */
+@media (max-width: 374px) {
+  .cartoon-hero__rest {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .cartoon-hero__rest > .cartoon-tags,
+  .cartoon-hero__rest > .cartoon-actions ~ * {
+    order: 1;
+  }
+}
+
 /* ---------- Characters ---------- */
 .cartoon-char {
   display: block;
@@ -460,6 +473,7 @@
   .cartoon-hero__rest > :nth-child(2) { animation-delay: 0.36s; }
   .cartoon-hero__rest > :nth-child(3) { animation-delay: 0.42s; }
   .cartoon-hero__rest > :nth-child(4) { animation-delay: 0.48s; }
+  .cartoon-hero__rest > :nth-child(5) { animation-delay: 0.54s; }
   /* Under the curtain the painter is already on his mark (the iris opens on his
      face); the lettering, the paint and the rest wait for the iris to open. */
   html[data-intro='wait'] .cartoon-hero :is(.cl, .cartoon-stripe, .cartoon-hero__rest > *),

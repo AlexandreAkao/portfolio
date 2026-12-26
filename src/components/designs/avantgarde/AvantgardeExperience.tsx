@@ -1,13 +1,16 @@
 import { useId, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'motion/react';
-import type { Experience } from '@data/experience';
+import { moreTech, type Experience } from '@data/experience';
 import { useLocale } from '@i18n/useLocale';
 import { t } from '@i18n/utils';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 
 interface Props {
   experiences: Experience[];
 }
+
+const chipClass = 'rounded-btn border border-border bg-bg-secondary px-2 py-0.5 text-xs font-normal text-text-secondary';
 
 function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
   const locale = useLocale();
@@ -48,9 +51,9 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
           </p>
         )}
 
-        {/* The result stays on the card; the bullets and the stack wait behind "details" */}
+        {/* The result and the main technologies stay on the card; the bullets and the rest wait behind "details" */}
         {results.length > 0 && (
-          <ul className="max-w-prose space-y-2">
+          <ul className="max-w-prose space-y-4">
             {results.map((entry) => (
               <li key={entry.company} className="font-medium leading-snug text-text">
                 {exp.subEntries && (
@@ -59,9 +62,14 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
                   </span>
                 )}
                 {entry.impact![locale]}
+                <TechList items={entry.stack} kind="main" locale={locale} className="mt-2 flex flex-wrap gap-1.5" itemClassName={chipClass} />
               </li>
             ))}
           </ul>
+        )}
+
+        {results.length === 0 && (
+          <TechList items={exp.stack} kind="main" locale={locale} className="flex flex-wrap gap-1.5" itemClassName={chipClass} />
         )}
 
         {hasDetails && (
@@ -115,19 +123,7 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
                   </ul>
                 )}
 
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {entry.tech.map((techItem, j) => (
-                    <motion.span
-                      key={techItem}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.2, delay: 0.1 + j * 0.02 }}
-                      className="rounded-btn border border-border bg-bg-secondary px-2 py-0.5 text-xs text-text-secondary"
-                    >
-                      {techItem}
-                    </motion.span>
-                  ))}
-                </div>
+                <TechList items={moreTech(entry)} kind="more" locale={locale} className="mt-3 flex flex-wrap gap-1.5" itemClassName={chipClass} />
               </div>
             ))}
           </div>

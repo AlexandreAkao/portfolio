@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Experience } from '@data/experience';
+import { moreTech, type Experience } from '@data/experience';
 import { useLocale } from '@i18n/useLocale';
 import { t, type Locale } from '@i18n/utils';
 import { withServerLocale } from '@i18n/withServerLocale';
@@ -11,11 +11,12 @@ interface Props {
 
 const isActive = (e: Experience) => e.period.en.endsWith('Present');
 
-/** One numbered entry: heading with its status, role and period, summary, the `=>` result, and its own details. */
+/** One numbered entry: heading with its status, role and period, summary, the `=>` result, its stack, and its own details. */
 function Entry({ entry, num, sub, locale }: { entry: Experience; num: string; sub?: boolean; locale: Locale }) {
   const [expanded, setExpanded] = useState(false);
   const bullets = entry.bullets[locale];
   const hasDetails = bullets.length > 0 || entry.tech.length > 0;
+  const more = moreTech(entry);
   const Heading = sub ? 'h4' : 'h3';
   const active = isActive(entry);
 
@@ -42,6 +43,11 @@ function Entry({ entry, num, sub, locale }: { entry: Experience; num: string; su
           <Figures text={entry.impact[locale]} />
         </p>
       )}
+      {entry.stack.length > 0 && (
+        <p className="rfc-ind rfc-muted" data-stack>
+          {t('rfc.stack', locale)}: {entry.stack.join(', ')}.
+        </p>
+      )}
       {hasDetails && (
         <p className="rfc-ind">
           <button type="button" className="rfc-tog" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
@@ -60,9 +66,9 @@ function Entry({ entry, num, sub, locale }: { entry: Experience; num: string; su
               ))}
             </ul>
           )}
-          {entry.tech.length > 0 && (
-            <p className="rfc-ind rfc-muted">
-              {t('rfc.stack', locale)}: {entry.tech.join(', ')}.
+          {more.length > 0 && (
+            <p className="rfc-ind rfc-muted" data-stack-more>
+              {t('stack.more', locale)}: {more.join(', ')}.
             </p>
           )}
         </>

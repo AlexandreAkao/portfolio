@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import type { Experience } from '@data/experience';
+import { moreTech, type Experience } from '@data/experience';
 import { useLocale } from '@i18n/useLocale';
 import { t, type Locale } from '@i18n/utils';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 
 interface Props {
   experiences: Experience[];
@@ -10,7 +11,7 @@ interface Props {
 
 const isActive = (e: Experience) => e.period.en.endsWith('Present');
 
-/** The role's result line, and its bullets and stack behind a toggle of its own. */
+/** The role's result line and main technologies, then its bullets and the rest of the stack behind a toggle of its own. */
 function Details({ entry, locale }: { entry: Experience; locale: Locale }) {
   const [expanded, setExpanded] = useState(false);
   const bullets = entry.bullets[locale];
@@ -23,6 +24,7 @@ function Details({ entry, locale }: { entry: Experience; locale: Locale }) {
           {entry.impact[locale]}
         </p>
       )}
+      <TechList items={entry.stack} kind="main" locale={locale} className="term-tags" />
       {hasDetails && (
         <button type="button" className="term-tog" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? `[-] ${t('experience.collapse', locale)}` : `[+] ${t('experience.details', locale)}`}
@@ -37,13 +39,7 @@ function Details({ entry, locale }: { entry: Experience; locale: Locale }) {
               ))}
             </ul>
           )}
-          {entry.tech.length > 0 && (
-            <ul className="term-tags">
-              {entry.tech.map((tech) => (
-                <li key={tech}>{tech}</li>
-              ))}
-            </ul>
-          )}
+          <TechList items={moreTech(entry)} kind="more" locale={locale} className="term-tags" />
         </>
       )}
     </>

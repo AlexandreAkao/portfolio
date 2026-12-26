@@ -6,6 +6,7 @@ import CurrentCompanies from '@components/ui/CurrentCompanies';
 import KeepWords from '@components/ui/KeepWords';
 import DesignInvite from '@components/ui/DesignInvite';
 import { cvUrls, email, socialLinks } from '@data/social';
+import { heroStack } from '@data/skills';
 import ErrorBoundary from '@components/ui/ErrorBoundary';
 import HeroFallback from '@components/ui/HeroFallback';
 import { withServerLocale } from '@i18n/withServerLocale';
@@ -82,6 +83,9 @@ function EngineerHeroInner({ date }: Props) {
         <Line i={4}>
           <h2 className="rfc-h">{t('rfc.abstract', locale)}</h2>
           <p className="rfc-ind">{t('hero.tagline', locale)}</p>
+          <p className="rfc-ind rfc-muted" data-stack>
+            {t('rfc.stack', locale)}: {heroStack.join(', ')}.
+          </p>
         </Line>
         <Line i={5}>
           <h2 className="rfc-h">{t('rfc.memo', locale)}</h2>

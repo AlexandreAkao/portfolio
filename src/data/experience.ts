@@ -4,6 +4,9 @@ export interface Experience {
   period: { en: string; pt: string };
   summary: { en: string; pt: string };
   bullets: { en: string[]; pt: string[] };
+  /** The role's main technologies, as its line in the CV names them; shown without opening the details. */
+  stack: string[];
+  /** Everything used in the role, `stack` included. */
   tech: string[];
   /** The one result a skim should catch; shown even where the bullets are collapsed. */
   impact?: { en: string; pt: string };
@@ -23,6 +26,7 @@ export const experiences: Experience[] = [
       pt: 'Desenvolvendo e mantendo sistemas distribuídos, e-commerce B2B e bibliotecas de UI para a AB InBev. Atuação remota no Brasil.',
     },
     bullets: { en: [], pt: [] },
+    stack: [],
     tech: [],
     subEntries: [
       {
@@ -62,6 +66,7 @@ export const experiences: Experience[] = [
             'Reduzi o tempo de processamento de pedidos em 40% através de algoritmos otimizados',
           ],
         },
+        stack: ['C#', '.NET', 'SQL Server', 'Azure Service Bus', 'React', 'AKS'],
         tech: ['C#', '.NET', 'MediatR', 'SQL Server', 'React', 'Vite', 'Redis', 'RabbitMQ', 'Azure Service Bus', 'AKS', 'Kubernetes', 'Datadog'],
         impact: {
           en: '200+ distribution centers · infrastructure costs cut by 18%',
@@ -95,6 +100,7 @@ export const experiences: Experience[] = [
             'Implementei A/B testing e feature flags para rollouts graduais',
           ],
         },
+        stack: ['React', 'Node.js', 'Express', 'TypeScript', 'Redis'],
         tech: ['React', 'Node.js', 'Express', 'TypeScript', 'MongoDB', 'Redis', 'Module Federation', 'Zendesk', 'Segment'],
         impact: {
           en: 'B2B e-commerce serving multiple LATAM countries',
@@ -126,6 +132,7 @@ export const experiences: Experience[] = [
             'Alcancei 95%+ de cobertura de testes com testes unitários e de regressão visual',
           ],
         },
+        stack: ['React', 'TypeScript', 'Storybook', 'Vite'],
         tech: ['React', 'TypeScript', 'Storybook', 'Vite', 'Jest', 'Styled Components'],
         impact: {
           en: '52 components across 10+ apps · 95%+ test coverage',
@@ -167,6 +174,7 @@ export const experiences: Experience[] = [
         'Desenvolvi notificações multicanal com SendGrid, Twilio, Firebase e Handlebars, além de armazenamento de arquivos com FastAPI e AWS S3',
       ],
     },
+    stack: ['TypeScript', 'NestJS', 'Next.js', 'MongoDB', 'Azure Service Bus', 'AWS', 'Terraform'],
     tech: ['TypeScript', 'Node.js', 'NestJS', 'Next.js', 'TanStack Query', 'MongoDB', 'Redis', 'Azure Service Bus', 'Stripe', 'AWS', 'Terraform', 'Kubernetes', 'GitHub Actions', 'FastAPI', 'RAG'],
     impact: {
       en: '26 independent services built with Clean Architecture',
@@ -196,6 +204,7 @@ export const experiences: Experience[] = [
         'Implementei o frontend em React e o backend em Node.js nas duas plataformas',
       ],
     },
+    stack: ['React', 'Node.js'],
     tech: ['React', 'Node.js'],
   },
   {
@@ -219,6 +228,7 @@ export const experiences: Experience[] = [
         'Implementei os modelos de esqueleto COCO, BODY25 e MPI para reconhecimento corporal',
       ],
     },
+    stack: ['Python', 'Machine Learning'],
     tech: ['Python', 'Machine Learning', 'COCO', 'BODY25', 'MPI'],
   },
 ];
@@ -227,3 +237,6 @@ export const experiences: Experience[] = [
 export const currentCompanies = experiences
   .filter((exp) => exp.period.en.endsWith('Present'))
   .map((exp) => exp.company);
+
+/** What a role used beyond its main technologies; the details add these below the bullets. */
+export const moreTech = (entry: Experience) => entry.tech.filter((name) => !entry.stack.includes(name));

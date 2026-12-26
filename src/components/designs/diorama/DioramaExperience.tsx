@@ -1,8 +1,9 @@
 import { useState, useId } from 'react';
-import type { Experience } from '@data/experience';
+import { moreTech, type Experience } from '@data/experience';
 import { useLocale } from '@i18n/useLocale';
 import { t, type Locale } from '@i18n/utils';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 import { STATIONS, clockText, stationForCompany } from './day';
 
 interface Props {
@@ -38,6 +39,7 @@ function Hour({ entry, employer, locale }: { entry: Experience; employer?: strin
           </p>
           {entry.impact && <p className="dio-impact">{entry.impact[locale]}</p>}
           {entry.summary[locale] && <p className="dio-summary">{entry.summary[locale]}</p>}
+          <TechList items={entry.stack} kind="main" locale={locale} className="dio-tags" />
           {hasDetails && (
             <>
               <button type="button" className="dio-toggle" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>
@@ -51,13 +53,7 @@ function Hour({ entry, employer, locale }: { entry: Experience; employer?: strin
                     ))}
                   </ul>
                 )}
-                {entry.tech.length > 0 && (
-                  <ul className="dio-tags">
-                    {entry.tech.map((x) => (
-                      <li key={x}>{x}</li>
-                    ))}
-                  </ul>
-                )}
+                <TechList items={moreTech(entry)} kind="more" locale={locale} className="dio-tags" />
               </div>
             </>
           )}

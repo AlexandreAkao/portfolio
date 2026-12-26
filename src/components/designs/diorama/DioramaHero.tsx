@@ -5,9 +5,11 @@ import CurrentCompanies from '@components/ui/CurrentCompanies';
 import KeepWords from '@components/ui/KeepWords';
 import DesignInvite from '@components/ui/DesignInvite';
 import { cvUrls, email, socialLinks } from '@data/social';
+import { heroStack } from '@data/skills';
 import ErrorBoundary from '@components/ui/ErrorBoundary';
 import HeroFallback from '@components/ui/HeroFallback';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 import { COMPANY_STATION, STATIONS, clockText, type StationId } from './day';
 import { registerLabel } from './scene/labels';
 
@@ -213,6 +215,7 @@ function DioramaHeroInner() {
             </a>
           </p>
           <p className="dio-tagline">{t('hero.tagline', locale)}</p>
+          <TechList items={heroStack} kind="main" locale={locale} className="dio-tags" />
         </div>
 
         {/* After the copy: keyboard and screen-reader users meet the name and the actions first, then the day */}

@@ -52,6 +52,9 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
+/** The technologies the hero names: the ones that span the career, not a single job. */
+export const heroStack = ['C#/.NET', 'Node.js', 'TypeScript', 'React', 'AWS', 'Azure', 'Kubernetes'];
+
 /** Translate descriptive skill names; technology and product names stay the same. */
 const portugueseSkillNames: Record<string, string> = {
   'AI-Assisted Development': 'Desenvolvimento assistido por IA',

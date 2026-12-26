@@ -1,15 +1,17 @@
 import { motion, useInView } from 'motion/react';
 import { useId, useRef, useState } from 'react';
-import type { Experience } from '@data/experience';
+import { moreTech, type Experience } from '@data/experience';
 import { useLocale } from '@i18n/useLocale';
 import { t } from '@i18n/utils';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 
 interface Props {
   experiences: Experience[];
 }
 
 const CARD_COLORS = ['#0ba95b', '#12b5e5', '#f38ba3', '#a189cc', '#f55a6e', '#fcba28'];
+const PILL = 'rounded-full bg-[#0f0d0e]/15 px-2 py-0.5 text-xs font-medium text-[#0f0d0e]';
 const EMOJIS = ['🚀', '⚡', '💼', '🔥', '🎯', '💡'];
 
 function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
@@ -48,16 +50,21 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
         </p>
       )}
 
-      {/* Results stay on the card face; the details toggle keeps the bullets and the stack */}
+      {/* Results and main technologies stay on the card face; the details toggle keeps the bullets and the rest */}
       {allEntries.some((e) => e.impact) && (
-        <ul className="mt-3 space-y-1">
+        <ul className="mt-3 space-y-2">
           {allEntries.filter((e) => e.impact).map((entry) => (
             <li key={entry.company} className="text-sm font-semibold" style={{ color: '#0f0d0e' }}>
               {exp.subEntries && <span className="uppercase">{entry.company.replace('AmbevTech - ', '')}: </span>}
               {entry.impact![locale]}
+              <TechList items={entry.stack} kind="main" locale={locale} className="mt-1 flex flex-wrap gap-1" itemClassName={PILL} />
             </li>
           ))}
         </ul>
+      )}
+
+      {!allEntries.some((e) => e.impact) && (
+        <TechList items={exp.stack} kind="main" locale={locale} className="mt-3 flex flex-wrap gap-1" itemClassName={PILL} />
       )}
 
       {allEntries.some((e) => e.bullets[locale].length > 0) && (
@@ -97,17 +104,7 @@ function ExperienceCard({ exp, index }: { exp: Experience; index: number }) {
                   ))}
                 </ul>
               )}
-              <div className="mt-2 flex flex-wrap gap-1">
-                {entry.tech.map((techName) => (
-                  <span
-                    key={techName}
-                    className="rounded-full bg-[#0f0d0e]/15 px-2 py-0.5 text-xs font-medium"
-                    style={{ color: '#0f0d0e' }}
-                  >
-                    {techName}
-                  </span>
-                ))}
-              </div>
+              <TechList items={moreTech(entry)} kind="more" locale={locale} className="mt-2 flex flex-wrap gap-1" itemClassName={PILL} />
             </div>
           ))}
         </div>

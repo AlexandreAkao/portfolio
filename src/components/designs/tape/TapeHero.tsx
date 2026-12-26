@@ -6,9 +6,11 @@ import CurrentCompanies from '@components/ui/CurrentCompanies';
 import KeepWords from '@components/ui/KeepWords';
 import DesignInvite from '@components/ui/DesignInvite';
 import { cvUrls, email, socialLinks } from '@data/social';
+import { heroStack } from '@data/skills';
 import ErrorBoundary from '@components/ui/ErrorBoundary';
 import HeroFallback from '@components/ui/HeroFallback';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 import TapeStrip from './TapeStrip';
 import { Flag } from './marks';
 
@@ -93,14 +95,15 @@ function TapeHeroInner() {
           </p>
         </motion.div>
 
-        <motion.p
+        <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={covered ? now : { duration: 0.4, delay: 0.35 }}
-          className="m-0 max-w-[52ch] text-[1.25rem] text-[var(--text-secondary)] md:col-span-2"
+          className="grid gap-3 md:col-span-2"
         >
-          {t('hero.tagline', locale)}
-        </motion.p>
+          <p className="m-0 max-w-[52ch] text-[1.25rem] text-[var(--text-secondary)]">{t('hero.tagline', locale)}</p>
+          <TechList items={heroStack} kind="main" locale={locale} className="tape-tags tape-caps" />
+        </motion.div>
       </div>
 
       {/* The tape feeds in from the right and stops, already punched (under the curtain it is already where the reader left it); the folded flag marks where the reader starts */}

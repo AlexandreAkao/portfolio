@@ -4,9 +4,11 @@ import CurrentCompanies from '@components/ui/CurrentCompanies';
 import KeepWords from '@components/ui/KeepWords';
 import DesignInvite from '@components/ui/DesignInvite';
 import { cvUrls, email, socialLinks } from '@data/social';
+import { heroStack } from '@data/skills';
 import ErrorBoundary from '@components/ui/ErrorBoundary';
 import HeroFallback from '@components/ui/HeroFallback';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 import Caricature from './Caricature';
 import Lettering from './Lettering';
 
@@ -47,6 +49,7 @@ function CartoonHeroInner() {
             <CurrentCompanies locale={locale} companyClassName="font-semibold" />
           </p>
           <p className="cartoon-tagline">{t('hero.tagline', locale)}</p>
+          <TechList items={heroStack} kind="main" locale={locale} className="cartoon-tags" />
           <p className="cartoon-actions">
             <a className="cartoon-ticket cartoon-ticket--fill" href={`mailto:${email}`}>
               {t('social.email', locale)}

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import type { Experience } from '@data/experience';
+import { moreTech, type Experience } from '@data/experience';
 import { useLocale } from '@i18n/useLocale';
 import { t, type Locale } from '@i18n/utils';
 import { withServerLocale } from '@i18n/withServerLocale';
+import TechList from '@components/ui/TechList';
 import { Cross } from './marks';
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 
 const isActive = (e: Experience) => e.period.en.endsWith('Present');
 
-/** One role in a punched window: period and state on its edge, the result, details hung on pins. */
+/** One role in a punched window: period and state on its edge, the result, the main technologies, details hung on pins. */
 function RoleWindow({ entry, locale, sub = false }: { entry: Experience; locale: Locale; sub?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const bullets = entry.bullets[locale];
@@ -35,6 +36,7 @@ function RoleWindow({ entry, locale, sub = false }: { entry: Experience; locale:
       <p className="tape-role tape-caps">{entry.role[locale]}</p>
       {entry.summary[locale] && <p className="tape-sum">{entry.summary[locale]}</p>}
       {entry.impact && <p className="tape-res">{'=> '}{entry.impact[locale]}</p>}
+      <TechList items={entry.stack} kind="main" locale={locale} className="tape-tags tape-caps" />
       {hasDetails && (
         <button type="button" className="tape-tog" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           {expanded ? `[-] ${t('experience.collapse', locale)}` : `[+] ${t('experience.details', locale)}`}
@@ -49,13 +51,7 @@ function RoleWindow({ entry, locale, sub = false }: { entry: Experience; locale:
               ))}
             </ul>
           )}
-          {entry.tech.length > 0 && (
-            <ul className="tape-tags tape-caps">
-              {entry.tech.map((tech) => (
-                <li key={tech}>{tech}</li>
-              ))}
-            </ul>
-          )}
+          <TechList items={moreTech(entry)} kind="more" locale={locale} className="tape-tags tape-caps" />
         </>
       )}
     </article>
