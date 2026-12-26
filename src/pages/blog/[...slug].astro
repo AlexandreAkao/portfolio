@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BlogLayout from '@layouts/BlogLayout.astro';
+import { postPath } from '@/lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -20,20 +21,19 @@ const { Content, headings } = await render(post);
 const currentTags = post.data.tags || [];
 const allPosts = await getCollection('blog', ({ data }) => data.published);
 
+// What to read next: posts that share a tag first, then the newest
 const relatedPosts = allPosts
   .filter((p) => p.id !== post.id && p.id.startsWith(`${lang}/`))
   .map((p) => ({
     title: p.data.title,
-    href: `/blog/${p.id.replace(`${lang}/`, '')}`,
+    href: postPath(p.id),
     date: p.data.date,
     tags: p.data.tags,
     overlap: (p.data.tags || []).filter((tag) => currentTags.includes(tag)).length,
   }))
-  .filter((p) => p.overlap > 0)
-  .sort((a, b) => b.overlap - a.overlap)
+  .sort((a, b) => b.overlap - a.overlap || b.date.getTime() - a.date.getTime())
   .slice(0, 3);
 
-const postPath = (id: string) => `/blog/${id.split('/').slice(1).join('/')}/`;
 const translation = post.data.translationKey
   ? allPosts.find((p) => p.id !== post.id && p.data.translationKey === post.data.translationKey)
   : undefined;

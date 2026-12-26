@@ -5,6 +5,8 @@ export interface Project {
   tech: string[];
   github?: string;
   live?: string;
+  /** The post about it: the `translationKey` its versions share. */
+  post?: string;
   metrics?: { en: string; pt: string };
 }
 
@@ -59,6 +61,7 @@ export const projects: Project[] = [
     tech: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'chess.js', 'Stockfish WASM', 'Web Workers', 'Vitest'],
     github: 'https://github.com/AlexandreAkao/zugzwang',
     live: 'https://zugzwang.alexandreakira.dev',
+    post: 'zugzwang',
   },
   {
     title: 'DevTray',

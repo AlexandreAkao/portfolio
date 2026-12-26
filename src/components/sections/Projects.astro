@@ -2,6 +2,7 @@
 import T from '@components/ui/T.astro';
 import { projects } from '@data/projects';
 import ScrollReveal from '@components/islands/ScrollReveal.tsx';
+import ProjectPostLink from '@components/ui/ProjectPostLink.astro';
 import { Icon } from 'astro-icon/components';
 import EngineerProjects from '@components/designs/engineer/EngineerProjects.astro';
 import TerminalProjects from '@components/designs/terminal/TerminalProjects.astro';
@@ -52,6 +53,7 @@ const personal = projects.filter((p) => p.type === 'personal');
               <span data-lang-show="en">{project.description.en}</span>
               <span data-lang-show="pt">{project.description.pt}</span>
             </p>
+            <ProjectPostLink project={project} class="mt-2 inline-flex self-start text-sm font-medium text-text decoration-accent transition-colors hover:text-accent sm:mt-0 sm:mb-4" />
             <div class="hidden flex-wrap gap-1 sm:flex">
               {project.tech.map((t) => (
                 <span class="rounded-btn border border-border px-2 py-0.5 text-xs text-text-secondary">

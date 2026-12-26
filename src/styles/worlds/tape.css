@@ -431,7 +431,7 @@
 
 /* Phones: every link and button is at least a thumb (44px) both ways */
 @media (max-width: 767px) {
-  [data-design='tape'] :is(#main-content, footer) :is(a[href], button):not(.tape-key--frame) {
+  [data-design='tape'] :is(#main-content, footer) :is(a[href], button):not(.tape-key--frame, .rounded-card) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

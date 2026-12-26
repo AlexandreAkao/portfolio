@@ -1,0 +1,23 @@
+---
+/** Under a project whose title links to its code: the live site and the post about it. */
+import type { Project } from '@data/projects';
+import ProjectPostLink from './ProjectPostLink.astro';
+import T from './T.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const live = project.github && project.live;
+---
+{(live || project.post) && (
+  <span class="mt-1 flex flex-wrap gap-x-5">
+    {live && (
+      <a href={project.live} target="_blank" rel="noopener noreferrer" class="inline-flex items-center underline underline-offset-2 max-md:min-h-11">
+        <span class="sr-only">{project.title}: </span><T k="projects.liveSite" />
+      </a>
+    )}
+    <ProjectPostLink project={project} class="inline-flex" />
+  </span>
+)}

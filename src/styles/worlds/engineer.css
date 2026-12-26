@@ -277,8 +277,8 @@
     padding-inline: 1rem;
     font-size: 0.8125rem;
   }
-  /* Every link and button is at least a thumb (44px) both ways */
-  [data-design='engineer'] :is(#main-content, footer) :is(a[href], button):not(.rfc-ldr) {
+  /* Every link and button is at least a thumb (44px) both ways; a card that is one whole link keeps its layout */
+  [data-design='engineer'] :is(#main-content, footer) :is(a[href], button):not(.rfc-ldr, .rounded-card) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

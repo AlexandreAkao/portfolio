@@ -1,0 +1,25 @@
+---
+/** The post about a project, in each language it was published in. */
+import { getCollection } from 'astro:content';
+import type { Project } from '@data/projects';
+import { t } from '@i18n/utils';
+import { postPath } from '@/lib/posts';
+
+interface Props {
+  project: Project;
+  class?: string;
+}
+
+const { project, class: className } = Astro.props;
+const posts = project.post
+  ? await getCollection('blog', ({ data }) => data.published && data.translationKey === project.post)
+  : [];
+---
+{posts.map(({ id }) => {
+  const lang = id.startsWith('pt/') ? 'pt' : 'en';
+  return (
+    <a href={postPath(id)} data-lang-show={lang} class:list={['items-center underline underline-offset-2 max-md:min-h-11', className]}>
+      <span class="sr-only">{project.title}: </span>{t('projects.readPost', lang)}
+    </a>
+  );
+})}

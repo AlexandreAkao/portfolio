@@ -269,7 +269,7 @@
 
 /* Phones: every link and button is at least a thumb (44px) both ways */
 @media (max-width: 767px) {
-  [data-design='terminal'] :is(#main-content, footer) :is(a[href], button) {
+  [data-design='terminal'] :is(#main-content, footer) :is(a[href], button):not(.rounded-card) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

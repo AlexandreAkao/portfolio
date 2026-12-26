@@ -6,6 +6,7 @@ import BaseLayout from './BaseLayout.astro';
 import Header from '@components/common/Header.astro';
 import Footer from '@components/common/Footer.astro';
 import T from '@components/ui/T.astro';
+import { email } from '@data/social';
 import { t } from '@i18n/utils';
 
 interface RelatedPost {
@@ -181,13 +182,13 @@ const breadcrumbJsonLd = {
         </div>
       </div>
 
-      <!-- Related posts -->
+      <!-- Read next -->
       {relatedPosts.length > 0 && (
-        <section class="mt-12 border-t border-border pt-8">
-          <h2 class="mb-6 font-heading text-2xl font-bold text-text">
-            <T k="blog.related" />
+        <section aria-labelledby="read-next" class="mt-12 border-t border-border pt-8">
+          <h2 id="read-next" class="mb-6 font-heading text-2xl font-bold text-text">
+            {t('blog.related', lang)}
           </h2>
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div class:list={['grid gap-4', relatedPosts.length > 1 && 'sm:grid-cols-2']}>
             {relatedPosts.map((rp) => (
               <a
                 href={rp.href}
@@ -218,6 +219,22 @@ const breadcrumbJsonLd = {
           </div>
         </section>
       )}
+
+      <!-- Past the blog: the projects and the email -->
+      <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-2">
+        <a
+          href={lang === 'pt' ? '/pt/#projects' : '/#projects'}
+          class="inline-flex min-h-11 items-center rounded-btn bg-accent px-6 font-heading text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+        >
+          {t('blog.projects', lang)}
+        </a>
+        <a
+          href={`mailto:${email}`}
+          class="inline-flex min-h-11 items-center text-sm font-medium text-text underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent"
+        >
+          {t('contact.emailMe', lang)}
+        </a>
+      </div>
     </article>
   </main>
   <Footer locale={lang} />
