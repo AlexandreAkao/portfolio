@@ -41,19 +41,26 @@ const introDirective: ClientDirective = (load, _opts, el) => {
   const whenVisible = () => {
     if (visible()) { void run(); return; }
 
+    // Leaving the page rewrites <html>'s attributes, and an element out of the document has no
+    // computed display to read as hidden: an island that is gone stops watching and fetches nothing.
     const observer = new MutationObserver(() => {
+      if (!el.isConnected) { stop(); return; }
       if (visible()) { observer.disconnect(); void run(); }
     });
-    observer.observe(html, { attributes: true, attributeFilter: ['data-design'] });
-
     // Intent: the switcher opened, a switch is likely within seconds.
-    document.addEventListener('site-design:intent', () => { void warm(); }, { once: true });
+    const onIntent = () => { if (el.isConnected) void warm(); };
+    const stop = () => {
+      observer.disconnect();
+      document.removeEventListener('site-design:intent', onIntent);
+    };
+    observer.observe(html, { attributes: true, attributeFilter: ['data-design'] });
+    document.addEventListener('site-design:intent', onIntent, { once: true });
 
     // Safety net against a wrong visibility reading: after the page settles,
     // hydrate only if the second reading says this island's world is the
     // active one. A hidden world is never fetched here.
     const settle = () => window.setTimeout(() => {
-      if (!hydrated && belongsToActiveWorld()) { observer.disconnect(); void run(); }
+      if (!hydrated && el.isConnected && belongsToActiveWorld()) { observer.disconnect(); void run(); }
     }, 4000);
     if ('requestIdleCallback' in window) window.requestIdleCallback(settle); else settle();
   };

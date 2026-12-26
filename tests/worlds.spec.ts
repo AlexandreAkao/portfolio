@@ -85,6 +85,18 @@ test('quick-change: switching worlds hydrates the incoming hero and warms code o
   expect(errors).toEqual([]);
 });
 
+test('leaving the home for the blog downloads no hidden world', async ({ page }) => {
+  const three = watchThreeRequests(page);
+  await arrive(page, 'editorial');
+  await expectHeroVisible(page, 'editorial');
+  // Clicked in place: a pointer on its way there could cross the switcher, whose touch warms the worlds on purpose
+  await page.getByRole('navigation').getByRole('link', { name: 'Blog' }).first().evaluate((link: HTMLElement) => link.click());
+  await expect(page).toHaveURL(/\/blog\/$/);
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1_000);
+  expect(three).toEqual([]);
+});
+
 test('editorial keeps its hero intact after a switch and a scroll', async ({ page }) => {
   const errors = watchErrors(page);
   await arrive(page, 'arcade');
