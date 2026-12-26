@@ -39,21 +39,31 @@ test('the language switch on the home keeps the address in step', async ({ page 
 });
 
 test('a post links to its translation and the switch opens it', async ({ page }) => {
-  await page.goto('/blog/arquitetura-limpa-microsservicos/');
+  await page.goto('/blog/zugzwang-revisao-de-partidas-no-navegador/');
   await settle(page);
-  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /\/blog\/clean-architecture-microservices\/$/);
-  await expect(page.locator('article h1')).toContainText('Microsserviços');
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', /\/blog\/zugzwang-chess-review-in-the-browser\/$/);
+  await expect(page.locator('article h1')).toContainText('Bati no Limite');
 
   await page.getByRole('button', { name: /switch to portuguese|mudar para inglês/i }).click();
-  await expect(page).toHaveURL(/\/blog\/clean-architecture-microservices\/$/);
-  await expect(page.locator('article h1')).toContainText('Microservices');
+  await expect(page).toHaveURL(/\/blog\/zugzwang-chess-review-in-the-browser\/$/);
+  await expect(page.locator('article h1')).toContainText('Free Review Limit');
   await expect(page.locator('html')).toHaveAttribute('data-lang', 'en');
+});
+
+test('the Clean Architecture post is gone in both languages', async ({ page }) => {
+  for (const path of ['/blog/clean-architecture-microservices/', '/blog/arquitetura-limpa-microsservicos/']) {
+    expect((await page.request.get(path)).status(), path).toBe(404);
+  }
+  for (const list of ['/blog/', '/pt/blog/', '/rss.xml', '/pt/rss.xml', '/sitemap-0.xml']) {
+    const response = await page.request.get(list);
+    if (response.ok()) expect(await response.text(), list).not.toMatch(/clean-architecture-microservices|arquitetura-limpa-microsservicos/);
+  }
 });
 
 test('post dates print the calendar day they were written on', async ({ page }) => {
   await page.goto('/blog/');
-  await expect(page.locator('time', { hasText: 'March 15, 2025' })).toHaveCount(1);
-  await expect(page.locator('time', { hasText: '15 de março de 2025' })).toHaveCount(1);
+  await expect(page.locator('time', { hasText: 'November 18, 2023' })).toHaveCount(1);
+  await expect(page.locator('time', { hasText: '18 de novembro de 2023' })).toHaveCount(1);
 });
 
 test('without JavaScript /pt/ is Portuguese in every hero, not just the headings', async ({ browser }) => {

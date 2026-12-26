@@ -53,7 +53,7 @@ test('contact names the action, shows the address and copies it', async ({ page,
 
 test('the curtain plays on the home once per session, never on a deep link', async ({ page }) => {
   const intro = () => page.evaluate(() => document.documentElement.dataset.intro ?? 'none');
-  await page.goto('/blog/clean-architecture-microservices/');
+  await page.goto('/blog/zugzwang-chess-review-in-the-browser/');
   expect(await intro()).toBe('none');
 
   await page.goto('/');

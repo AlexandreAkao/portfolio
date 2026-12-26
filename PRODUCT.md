@@ -71,7 +71,7 @@ All figures below were confirmed accurate as written by the user.
 - Education: postgraduate degree in Applied AI Engineering (UNIPDS, May 2024 to May 2025); MBA in Full-Stack Development (Sirius, May 2024 to May 2025); Bachelor's in Computer Science (UNIFOR, Jan 2018 to Jan 2022).
 - Languages: native Brazilian Portuguese and C1 English.
 - Work details: Seva was remote, part-time, Canada; AmbevTech / AB InBev is remote, Brazil. NATI projects are Athena (quizzes) and Banca (Journalism publishing); FUNCAP research is Unifall (fall detection with Python and Machine Learning).
-- Blog: two posts per locale ("Clean Architecture in Microservices", 2025-03-15; "ES6, ES7, ES8... What Feature Is That?", 2023-11-18). One cover image at `src/assets/images/blog/es6-es7-es8-cover.png`.
+- Blog: two posts per locale ("I Hit the Free Review Limit, So I Put Stockfish in a Browser Tab", 2026-12-14; "ES6, ES7, ES8... What Feature Is That?", 2023-11-18), each with a cover in `src/assets/images/blog/`. **Confirmed decision (2026-12-25):** the "Clean Architecture in Microservices" post was removed at the user's request because it was not written correctly (it claimed 19 services and RabbitMQ, against the 26 and Azure Service Bus on record).
 - Personal projects: DevTray (native macOS utilities, https://devtray.app); Ordenados (ITO-inspired digital card game with Next.js, Supabase, and WebSocket); Azure Open PR (React/Vite Chrome extension); Design Patterns TS (retained as complementary work).
 - Current CV PDFs in English and Portuguese, copied from `../resume-cv` on 2026-10-13. Both `.tex` sources informed the content update; extra skills, BEES/UIKit dates, and previously confirmed complementary metrics were retained with the user's approval.
 
